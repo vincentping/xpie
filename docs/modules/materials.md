@@ -5,7 +5,7 @@
 ## 1. 数据流
 
 ```
-page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang 与 X 自带的中文译文；用户点 X 翻译按钮后的译文见 lib/x/grok_translation.ts）
+page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang 与 X 自带的译文；用户点 X 翻译按钮后的译文见 lib/x/grok_translation.ts）
   ├─ 内存：store/recent_posts.ts（最近的帖子：是否带媒体、引用的帖子、长文）→ 引用卡片、长文页面与嵌入的帖子有没有按钮；长文按钮的文字
   └─ report_capture（广播）
        ├─ Service Worker：store/post_cache.ts → 扩展源 IndexedDB 的帖子缓存（posts，含译文）
@@ -24,16 +24,16 @@ page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang
 
 | 文件 | 职责 |
 | --- | --- |
-| `x/timeline.ts` | `XPost.lang`：`legacy.lang`，没有时为 `null`；`XPost.translation`：X 自带的中文译文（[x.md](x.md)） |
+| `x/timeline.ts` | `XPost.lang`：`legacy.lang`，没有时为 `null`；`XPost.translation`：X 自带的译文（[x.md](x.md)） |
 | `x/article.ts` | 长文的解析与校验（[x.md](x.md)） |
 | `messaging/capture_requests.ts` | `report_capture` 中帖子的 `lang`：`null` 或语言代码（`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$`），不合规整条丢弃；`article` 不合规时为 `null`，帖子照收 |
 | `store/recent_posts.ts` | 内容脚本内存中的最近帖子，上限 2000 条（`MAX_RECENT_POSTS`），按最近看到淘汰。`articlePost(id)`：由帖子 ID 或长文 ID 查到长文所在的帖子，以及正文中嵌入的帖子（只见过摘要时为 `null`，表示还不知道）。`articleText(id)`：这个网页读到的是摘要还是全文 |
 | `store/post_cache.ts` | 帖子缓存：`{id, post, translation, seen_at}`，`post` 即 `buildMeta` 的输入（作者名称取自同一响应的用户，响应中没有时保留缓存中同一作者的名称）；译文与长文见表后；上限 5000 条（`MAX_POST_CACHE`），超出按 `seen_at` 淘汰最旧的。存储接口 `PostCacheStore`，IndexedDB 实现在 `store/idb.ts`（`posts`，`seen_at` 索引） |
 | `store/thread_cache.ts` | 串推缓存：`{conversation_id, replies, shown, tail, seen_at}`，只有 ID。`replies` 从所有帖子响应中收集作者对自己的回复，`shown`、`tail` 取自解析出的 `threads`；带着 `more` 再出现时 `tail` 作废。上限 500 串（`MAX_THREAD_CACHE`，内容脚本内存中的那份相同），每串最多记 2000 条回复（`MAX_THREAD_REPLIES`）。`threadChain` 从第一条往下连并判断是否齐了；`createRecentThreads` 是内容脚本内存中的一份，决定整串按钮。IndexedDB 表 `threads`，清空帖子缓存时一起清空 |
 | `messaging/save_requests.ts` | `save_post`、`save_thread` 的生成与校验、`acceptSavePost`、`acceptSaveThread`（缓存 → 任务 → 入队，后者见 §3a）、`save_material` 任务、`material_progress` 的校验 |
-| `workspace/material_format.ts` | `meta.json`、`note.json` 的内容与路径，接口见契约测试 `material_format.test.ts`；`buildMeta` 不合规时抛出“不能保存：……”。另有读取用的 `parseMeta`、`parseNote`：保留不认识的字段，编辑、补译文、更新媒体状态、补全长文写回时原样写出（契约 §8） |
+| `workspace/material_format.ts` | `meta.json`、`note.json` 的内容与路径，接口见契约测试 `material_format.test.ts`；`buildMeta` 不合规时抛出 `UnsavableError`，`message` 是显示给用户的“不能保存：……”，`cause` 是具体原因。另有读取用的 `parseMeta`、`parseNote`：保留不认识的字段，编辑、补译文、更新媒体状态、补全长文写回时原样写出（契约 §8） |
 | `workspace/thread_format.ts` | 整串写进 `meta.json` 的内容（契约 §4.4）：`withThread` 把这次读到的接在已存的后面，`threadTranslations` 挑出属于它的译文 |
-| `workspace/material_check.ts` | 入队前的检查 `unsavableReason`（`buildMeta`、译文、长文，与写入时相同），以及写入时共用的 `buildArticle` |
+| `workspace/material_check.ts` | 入队前的检查 `unsavableReason`（`buildMeta`、译文、长文，与写入时相同），以及写入时共用的 `buildArticle`。能保存时为 `null`；英文界面中原因是空文字 |
 | `workspace/article_markdown.ts` | `article.md`：`renderArticle` 生成，`parseArticleMarkdown` 读回（边栏显示用），`articlePlainText` 取纯文字（搜索用）。写法见契约 §4.2。没有对应文件的媒体写成“没有保存” |
 | `workspace/material_writer.ts` | `executeSaveMaterial`、`applyMediaStatus`、`mediaFileExists`、`writeChecked`（见 §3） |
 | `workspace/media_download.ts` | 下载地址与主机检查、上限、流式下载 `downloadMedia`、下载队列 `createMediaQueue`（见 §4） |
@@ -105,7 +105,7 @@ page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang
 - **要重新读的标记**（`index_stale|<workspace_id>`）：写素材文件之前记下，索引更新后去掉；读文件之后又写过、或正在写（`indexer.write`）时不去掉。文件写完、索引还没更新时关闭边栏，核对目录名和外部改动扫描都发现不了，靠它补上。
 - **完整重建**（`rebuildIndex`）：没有索引、格式变了、用户点“重建索引”时。只有负责写入的边栏能做；正在重建时再要求，等同一次。期间进度在 `state.materials.rebuilding`；没有旧索引时每秒把已读出的部分显示一次，有旧索引时一直显示旧的。期间更新过的素材以更新的为准。中途文件夹不见了、换了工作空间就停下，原来的索引不变。一个文件读不出来时保留原来的那条，不影响其他素材。
 - **分批**（`inBatches`）：重建、核对、外部改动扫描每批占用一次串行队列，读满 100 毫秒或 64 个（扫描 500 个）就让出，一批之内同时读 4 个。每批读完检查环境，不通过时这一批的结果不用。
-- **怎么读一条**（`scanMaterial`）：有 `meta.json` 的是素材；只有 `note.json`（或 `meta.json` 是 0 字节）的列为“未完成的保存”；`meta.json` 无法识别的列为错误，都不删除。媒体按 `meta.json` 的 `file` 找，大小大于 0 才算存在；不扫描 `media/`。长文的 `full_text` 为 `true` 而 `article.md` 不在时，写进这条素材的 `problem`。目录名不是数字的跳过。按 `saved_at` 倒序。
+- **怎么读一条**（`scanMaterial`）：有 `meta.json` 的是素材；只有 `note.json`（或 `meta.json` 是 0 字节）的列为“未完成的保存”；`meta.json` 无法识别的列为错误，都不删除。媒体按 `meta.json` 的 `file` 找，大小大于 0 才算存在；不扫描 `media/`。长文的 `full_text` 为 `true` 而 `article.md` 不在时，写进这条素材的 `problem`；`note.json` 无法识别时原因另记在 `note_error`。`problem` 只有中文，界面显示的由 `problemText`（`ui/material_list.ts`）按字段生成。目录名不是数字的跳过。按 `saved_at` 倒序。
 - Service Worker 回答 `query_marks` 时只读要查的几条，只回布尔值；没有的都答 `false`。
 - 其他窗口的边栏怎样跟着更新，见 [workspace.md](workspace.md) §3d。
 - “清空素材索引”删除 IndexedDB 中的索引（模拟浏览器数据丢失），之后点“重建素材索引”从目录恢复。

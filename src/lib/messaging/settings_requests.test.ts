@@ -6,7 +6,7 @@ import { parseSettings } from "../workspace/settings.ts";
 
 const EXT = "abcdefghijklmnopabcdefghijklmnop";
 const X_TAB = { id: EXT, tab: { id: 7 }, url: "https://x.com/home" };
-const DEFAULTS = { show_save_button: true, show_marks: true };
+const DEFAULTS = { show_save_button: true, show_marks: true, language: "system" };
 
 test("只接受来自 x.com 页面、不带其他字段的请求", () => {
   assert.deepEqual(parseQuerySettings(buildQuerySettings(), X_TAB, EXT), { ok: true });
@@ -20,10 +20,10 @@ test("只接受来自 x.com 页面、不带其他字段的请求", () => {
 });
 
 test("回复：来自缓存，只有网页需要的字段，不带工作空间 ID 与其他设置", () => {
-  const settings = parseSettings({ show_save_button: false, show_marks: false, theme: "dark", auto_download_video: true });
+  const settings = parseSettings({ show_save_button: false, show_marks: false, language: "en", theme: "dark", auto_download_video: true });
   const reply = answerQuerySettings("ws", { workspace_id: "ws", settings });
-  assert.deepEqual(reply, { status: "ok", workspace_selected: true, settings: { ...DEFAULTS, show_save_button: false, show_marks: false } });
-  assert.deepEqual(parseSettingsReply(reply), { workspace_selected: true, settings: { ...DEFAULTS, show_save_button: false, show_marks: false } });
+  assert.deepEqual(reply, { status: "ok", workspace_selected: true, settings: { show_save_button: false, show_marks: false, language: "en" } });
+  assert.deepEqual(parseSettingsReply(reply), { workspace_selected: true, settings: { show_save_button: false, show_marks: false, language: "en" } });
 });
 
 test("没有工作空间、没有缓存、缓存属于别的工作空间：按默认值", () => {

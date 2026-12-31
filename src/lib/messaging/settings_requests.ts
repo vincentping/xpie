@@ -1,5 +1,5 @@
 // 查询网页设置（架构 §5a“query_settings”）：内容脚本 → Service Worker。
-// 只回按钮与标记是否显示、是否已选择工作空间；不回其他设置与文件夹名。
+// 只回按钮与标记是否显示、界面语言、是否已选择工作空间；不回其他设置与文件夹名。
 
 import { isFromXTab, type RequestSender } from "./requests.ts";
 import { DEFAULT_SETTINGS, cachedSettingsFor, pageSettings, parseSettings, type CachedSettings, type PageSettings } from "../workspace/settings.ts";

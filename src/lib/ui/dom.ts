@@ -1,15 +1,25 @@
 // 边栏各部分共用的 DOM 小工具。文字一律按文本插入。
 
+import { language } from "../i18n/index.ts";
+import { live } from "./text.ts";
+
 export function byId<T extends HTMLElement = HTMLElement>(doc: Document, id: string): T {
   const element = doc.getElementById(id);
   if (element === null) throw new Error(`页面缺少 #${id}`);
   return element as T;
 }
 
-export function el(doc: Document, tag: string, className: string, text = ""): HTMLElement {
+/** text 是函数时，换语言后重新写（text.ts 的 live）：给只生成一次的节点用。 */
+export type Text = string | (() => string);
+function write(node: HTMLElement, text: Text): void {
+  if (typeof text === "string") node.textContent = text;
+  else live(node, () => (node.textContent = text()));
+}
+
+export function el(doc: Document, tag: string, className: string, text: Text = ""): HTMLElement {
   const node = doc.createElement(tag);
   node.className = className;
-  node.textContent = text;
+  write(node, text);
   return node;
 }
 
@@ -22,10 +32,10 @@ export function link(doc: Document, url: string, text: string): HTMLAnchorElemen
   return node;
 }
 
-export function button(doc: Document, label: string, onClick: () => void, options: { control?: string; disabled?: boolean } = {}): HTMLButtonElement {
+export function button(doc: Document, label: Text, onClick: () => void, options: { control?: string; disabled?: boolean } = {}): HTMLButtonElement {
   const node = doc.createElement("button");
   node.type = "button";
-  node.textContent = label;
+  write(node, label);
   node.disabled = options.disabled ?? false;
   if (options.control !== undefined) node.setAttribute("data-xpie-control", options.control);
   node.addEventListener("click", onClick);
@@ -34,12 +44,12 @@ export function button(doc: Document, label: string, onClick: () => void, option
 
 /**
  * 内容没变就不重新生成列表：状态变化很频繁（如下载进度），用户正要点的按钮不能被换掉。
- * data 是生成这一段用到的全部内容。
+ * data 是生成这一段用到的全部内容；换了语言也重新生成。
  */
 export function createListRenderer<T>(container: HTMLElement, build: (data: T) => HTMLElement[]): (data: T) => void {
   let shown: string | null = null;
   return (data) => {
-    const key = JSON.stringify(data);
+    const key = language() + JSON.stringify(data);
     if (key === shown) return;
     shown = key;
     container.replaceChildren(...build(data));

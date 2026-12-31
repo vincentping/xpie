@@ -151,7 +151,7 @@ Service Worker 用 `report_capture` 更新帖子、串推与用户缓存，这�
 
 ### report_translation
 
-`{type:"report_translation", post_id, text, target}`。`post_id` 是 1–20 位数字，`target` 是 `zh-Hans` 或 `zh-Hant`，`text` 不能只有空白，长度上限与自带的译文相同（[x.md](x.md#timelinets)），与内容脚本解析时用同一个函数（`checkClickedTranslation`）；多余字段不保留。不合规的丢弃，没有回复；频率上限见[上文](#频率上限)。网页能伪造这条译文，后果只是缓存中帖子的译文内容不对，与伪造 `report_capture` 相同，不会越权。
+`{type:"report_translation", post_id, text, target}`。`post_id` 是 1–20 位数字，`target` 是 `zh-Hans`、`zh-Hant` 或 `en`，`text` 不能只有空白，长度上限与自带的译文相同（[x.md](x.md#timelinets)），与内容脚本解析时用同一个函数（`checkClickedTranslation`）；多余字段不保留。不合规的丢弃，没有回复；频率上限见[上文](#频率上限)。网页能伪造这条译文，后果只是缓存中帖子的译文内容不对，与伪造 `report_capture` 相同，不会越权。
 
 ## 4a. 写入类请求（`write_requests.ts`、`save_requests.ts`）
 
@@ -197,10 +197,10 @@ Service Worker 用 `report_capture` 更新帖子、串推与用户缓存，这�
 | 方向 | 消息 | 代码 |
 | --- | --- | --- |
 | 内容脚本 → Service Worker | `{type:"query_settings"}` | `settings_requests.ts` |
-| Service Worker → 内容脚本（回复） | `{status:"ok", workspace_selected, settings:{show_save_button, show_marks}}` 或 `{status:"rejected", reason}` | `settings_requests.ts` |
+| Service Worker → 内容脚本（回复） | `{status:"ok", workspace_selected, settings:{show_save_button, show_marks, language}}` 或 `{status:"rejected", reason}` | `settings_requests.ts` |
 
 - 校验发送方（同 §4），并且不接受多余字段。
-- `query_settings`：频率上限见[上文](#频率上限)。Service Worker 读管理页写的设置缓存（[workspace.md](workspace.md) §6），不回其他设置、文件夹名与工作空间 ID；没有缓存、缓存属于别的工作空间时按默认值。内容脚本用 `parseSettingsReply` 校验回复。内容脚本在页面加载、窗口重新获得焦点时查询（`ui/page_settings.ts`）；读到之前不挂按钮，1 秒没有回复或查不到时按默认值；有变化时重挂按钮。
+- `query_settings`：频率上限见[上文](#频率上限)。Service Worker 读管理页写的设置缓存（[workspace.md](workspace.md) §6），不回其他设置、文件夹名与工作空间 ID；没有缓存、缓存属于别的工作空间时按默认值。内容脚本用 `parseSettingsReply` 校验回复。内容脚本在页面加载、窗口重新获得焦点时查询（`ui/page_settings.ts`）；读到之前不挂按钮，1 秒没有回复或查不到时按默认值；有变化时先换语言（[README](README.md#界面语言)），再重挂按钮，状态文字按新的语言重新生成。
 
 ## 4d. 互动记录与用户缓存（`interaction_requests.ts`）
 

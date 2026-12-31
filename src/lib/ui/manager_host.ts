@@ -1,6 +1,7 @@
 // 管理页与浏览器的接线：创建 host（lib/workspace/host.ts）、选择文件夹、监听队列变化与窗口焦点。不碰界面，界面按 host.state 渲染。
 // 管理页只在边栏中显示；每个窗口可以各开一个边栏，都用同一个目录句柄（扩展源 IndexedDB）与同一把写入锁，只有拿到锁的那个写入。
 
+import { colon, errorDetail, parens, technical } from "../i18n/index.ts";
 import { idbMaterialIndex, idbQueue, idbStamps, idbWriting, kvGet, kvSet } from "../store/idb.ts";
 import { createHost, type ChooseResult, type Host, type HostDeps } from "../workspace/host.ts";
 import type { MaterialProgress } from "../messaging/save_requests.ts";
@@ -18,7 +19,7 @@ export type ManagerHost = {
   host: Host;
   /** host.start() 是否已经结束。 */
   started(): boolean;
-  /** 最近一次用户操作的意外错误；没有时为空。 */
+  /** 最近一次用户操作的意外错误的说明；没有时为空。 */
   actionError(): string;
   /** 执行用户的操作：意外错误显示在界面上，不留下没处理的异常。 */
   run(job: () => Promise<unknown>): void;
@@ -29,7 +30,7 @@ export type ManagerHost = {
 export function createManagerHost(doc: Document, win: Window & typeof globalThis, options: { onChange(): void } & Pick<HostDeps, "diagnose" | "dev">): ManagerHost {
   let scheduled = false;
   let started = false;
-  let actionError = "";
+  let actionError: { error: unknown } | null = null;
   const onChange = (): void => {
     if (scheduled) return;
     scheduled = true;
@@ -101,13 +102,13 @@ export function createManagerHost(doc: Document, win: Window & typeof globalThis
   return {
     host,
     started: () => started,
-    actionError: () => actionError,
+    actionError: () => (actionError === null ? "" : t("actionFailed", colon(errorDetail(actionError.error)))),
     run(job) {
-      actionError = "";
+      actionError = null;
       onChange();
       job().catch((error: unknown) => {
-        actionError = String(error);
-        host.log(`出错：${actionError}`);
+        actionError = { error };
+        host.log(`出错：${String(error)}`);
       });
     },
     async chooseFolder() {
@@ -118,7 +119,7 @@ export function createManagerHost(doc: Document, win: Window & typeof globalThis
       } catch (error) {
         host.log(`没有选择文件夹：${String(error)}`);
         if ((error as { name?: unknown } | null)?.name === "AbortError") return null;
-        return { ok: false, code: "error", detail: String(error) };
+        return { ok: false, code: "error", detail: errorDetail(error) };
       }
       return host.choose(handle);
     },
@@ -140,10 +141,10 @@ export function chooseProblem(result: ChooseResult | null): string {
     case "too_old":
       return t("chooseTooOld");
     case "invalid":
-      return t("chooseInvalid", result.detail);
+      return t("chooseInvalid", parens(technical(result.detail)));
     case "disk":
       return t("chooseDisk");
     case "error":
-      return t("chooseError", result.detail);
+      return t("chooseError", colon(result.detail));
   }
 }

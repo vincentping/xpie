@@ -2,7 +2,8 @@
 // 不接受任意路径、下载地址或译文（帖子内容、媒体地址与译文只取自扩展自己的缓存）。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOT_IN_CACHE, acceptSavePost, buildSavePost, mediaStatusText, parseMaterialProgress, parseSavePost, savedStatusText } from "./save_requests.ts";
+import { t } from "../i18n/index.ts";
+import { acceptSavePost, buildSavePost, mediaStatusText, parseMaterialProgress, parseSavePost, savedStatusText } from "./save_requests.ts";
 import { memoryPostCache, type PostCacheEntry } from "../store/post_cache.ts";
 import { memoryQueueStore } from "../workspace/write_queue.ts";
 import type { MaterialPostInput } from "../workspace/material_format.ts";
@@ -85,7 +86,7 @@ test("缓存中没有这条帖子：拒绝，提示刷新，不入队", async ()
   const queue = memoryQueueStore();
   const request = buildSavePost(POST_ID, false);
   const reply = await acceptSavePost(request, { cache: memoryPostCache(), queue, workspaceId: "ws", tabId: 7, uuid: () => "11111111-1111-4111-8111-111111111111", now: NOW });
-  assert.deepEqual(reply, { status: "rejected", reason: NOT_IN_CACHE });
+  assert.deepEqual(reply, { status: "rejected", reason: t("rejectNotRead") });
   assert.equal(queue.map.size, 0);
 });
 

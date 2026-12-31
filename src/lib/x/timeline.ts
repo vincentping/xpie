@@ -11,7 +11,7 @@ export type XMediaType = "photo" | "video" | "animated_gif";
 export type XMediaVariant = { url: string; content_type: string; bitrate: number | null };
 export type XMedia = { type: XMediaType; url: string; variants: XMediaVariant[] };
 
-/** X 给出的中文译文。 */
+/** X 给出的译文。 */
 export type PostTranslation = { text: string; target: TranslationTarget; source_lang: string };
 
 export type XPost = {
@@ -28,7 +28,7 @@ export type XPost = {
   quoted_post_id: string | null;
   retweeted_post_id: string | null;
   media: XMedia[];
-  /** 帖子数据中自带的中文译文；没有、不是中文或不合规时为 null。 */
+  /** 帖子数据中自带的译文；没有、目标语言不在 TRANSLATION_TARGETS 中或不合规时为 null。 */
   translation: PostTranslation | null;
   /** 长文；不是长文时为 null。 */
   article: XArticle | null;
@@ -271,6 +271,7 @@ export function checkPostTranslation(value: unknown): PostTranslation | null {
 const TARGETS = new Map<string, TranslationTarget>([
   ["zh", "zh-Hans"],
   ["zh-hant", "zh-Hant"],
+  ["en", "en"],
 ]);
 
 export function toTranslationTarget(value: unknown): TranslationTarget | null {

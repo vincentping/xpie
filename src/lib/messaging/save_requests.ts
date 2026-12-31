@@ -5,12 +5,13 @@
 // 管理页 → 内容脚本：material_progress（已保存、失败、媒体进度）。
 // 请求只能带约定的字段：不能指定路径、下载地址、帖子内容或译文。
 
+import { t, technical } from "../i18n/index.ts";
 import { isFromXTab, type RequestSender } from "./requests.ts";
 import { isFromManager } from "./manager_sender.ts";
 import type { EnqueueReply } from "./write_requests.ts";
 import type { PostCacheEntry, PostCacheStore } from "../store/post_cache.ts";
 import { threadChain, type ThreadCacheStore } from "../store/thread_cache.ts";
-import { MAX_TASK_BYTES, NO_WORKSPACE, enqueueTask, jsonBytes, type QueueStore } from "../workspace/write_queue.ts";
+import { MAX_TASK_BYTES, enqueueTask, jsonBytes, type QueueStore } from "../workspace/write_queue.ts";
 import { unsavableReason } from "../workspace/material_check.ts";
 import { MAX_THREAD_MEDIA, MAX_THREAD_POSTS, TRANSLATION_ENGINE, buildQuoted, isPostId, type QuotedMeta, type MaterialPostInput, type Translation } from "../workspace/material_format.ts";
 
@@ -32,10 +33,10 @@ export function buildSavePost(postId: string, download: boolean): SavePostReques
  */
 export function parseSavePost(message: unknown, sender: RequestSender, extensionId: string): ParseSaveResult | null {
   if (typeof message !== "object" || message === null || (message as { type?: unknown }).type !== "save_post") return null;
-  if (!isFromXTab(sender, extensionId)) return { ok: false, reason: "来源不是 x.com 页面中的本扩展" };
+  if (!isFromXTab(sender, extensionId)) return { ok: false, reason: technical("来源不是 x.com 页面中的本扩展") };
   const { post_id, download } = message as Record<string, unknown>;
-  if (!isPostId(post_id)) return { ok: false, reason: "帖子 ID 不对" };
-  if (typeof download !== "boolean") return { ok: false, reason: "download 应为布尔值" };
+  if (!isPostId(post_id)) return { ok: false, reason: technical("帖子 ID 不对") };
+  if (typeof download !== "boolean") return { ok: false, reason: technical("download 应为布尔值") };
   return { ok: true, request: { type: "save_post", post_id, download } };
 }
 
@@ -47,9 +48,9 @@ export function buildSaveThread(postId: string): SaveThreadRequest {
 /** Service Worker：校验 save_thread，返回值同 parseSavePost。网页给出的名单与内容都不保留。 */
 export function parseSaveThread(message: unknown, sender: RequestSender, extensionId: string): ParseThreadResult | null {
   if (typeof message !== "object" || message === null || (message as { type?: unknown }).type !== "save_thread") return null;
-  if (!isFromXTab(sender, extensionId)) return { ok: false, reason: "来源不是 x.com 页面中的本扩展" };
+  if (!isFromXTab(sender, extensionId)) return { ok: false, reason: technical("来源不是 x.com 页面中的本扩展") };
   const { post_id } = message as Record<string, unknown>;
-  if (!isPostId(post_id)) return { ok: false, reason: "帖子 ID 不对" };
+  if (!isPostId(post_id)) return { ok: false, reason: technical("帖子 ID 不对") };
   return { ok: true, request: { type: "save_thread", post_id } };
 }
 
@@ -94,10 +95,7 @@ export function buildSaveMaterialTask(request: Pick<SavePostRequest, "download">
   };
 }
 
-/** 缓存中没有这条帖子时的回复（不从 DOM 读）。 */
-export const NOT_IN_CACHE = "缓存中没有这条帖子：请刷新页面后再存";
-/** 第二条起一条都没有时的回复。 */
-export const THREAD_NOT_READ = "没有读到这一串：请刷新页面后再存";
+const rejected = (key: string): EnqueueReply => ({ status: "rejected", reason: t(key) });
 
 export type AcceptDeps = { cache: PostCacheStore; queue: QueueStore; workspaceId: string | null; tabId: number | null; uuid(): string; now: Date };
 
@@ -108,9 +106,10 @@ export async function acceptSavePost(
   request: SavePostRequest,
   deps: AcceptDeps,
 ): Promise<EnqueueReply> {
-  if (deps.workspaceId === null) return { status: "rejected", reason: NO_WORKSPACE };
+  if (deps.workspaceId === null) return rejected("rejectNoFolder");
   const cached = await deps.cache.get(request.post_id);
-  if (cached === undefined) return { status: "rejected", reason: NOT_IN_CACHE };
+  // 不从 DOM 读。
+  if (cached === undefined) return rejected("rejectNotRead");
   const task = buildSaveMaterialTask(request, cached, deps.uuid, deps.now, await quotedOf(cached, deps.cache));
   // 不能保存的当场说明，不等边栏写入时才发现。
   const reason = unsavableReason(task.post, task.created_at, task.translation);
@@ -123,9 +122,9 @@ export async function acceptSavePost(
  * 某一条不在缓存里、作者不同、不能保存，或放不进一个任务时，存到它前面为止，标为没有存齐。调用方须串行调用。
  */
 export async function acceptSaveThread(request: SaveThreadRequest, deps: AcceptDeps & { threads: ThreadCacheStore }): Promise<EnqueueReply> {
-  if (deps.workspaceId === null) return { status: "rejected", reason: NO_WORKSPACE };
+  if (deps.workspaceId === null) return rejected("rejectNoFolder");
   const first = await deps.cache.get(request.post_id);
-  if (first === undefined) return { status: "rejected", reason: NOT_IN_CACHE };
+  if (first === undefined) return rejected("rejectNotRead");
   const task = buildSaveMaterialTask({ download: false }, first, deps.uuid, deps.now, await quotedOf(first, deps.cache));
   const reason = unsavableReason(task.post, task.created_at, task.translation);
   if (reason !== null) return { status: "rejected", reason };
@@ -149,7 +148,7 @@ export async function acceptSaveThread(request: SaveThreadRequest, deps: AcceptD
     if (bytes > MAX_TASK_BYTES) break;
     posts.push(item);
   }
-  if (posts.length === 0) return { status: "rejected", reason: THREAD_NOT_READ };
+  if (posts.length === 0) return rejected("rejectThreadNotRead");
   task.thread = { posts, complete: chain.complete && posts.length === ids.length };
   return enqueueTask(deps.queue, task, { workspace_id: deps.workspaceId, tab_id: deps.tabId, now: deps.now });
 }
@@ -174,25 +173,25 @@ export type MaterialProgress =
    */
   | { type: "material_progress"; post_id: string; state: "media"; done: number; total: number; too_large: number; failed: number; percent: number | null; note: string | null; videos: number; unchanged: boolean; video_missing: boolean; gif_missing: boolean; article_partial: boolean; thread?: ThreadProgress };
 
-const threadText = (t: ThreadProgress): string => `已存 ${t.count} 条${t.complete ? "" : "，可能不完整"}`;
+const threadText = (thread: ThreadProgress): string => t(thread.complete ? "statusThread" : "statusThreadPart", thread.count);
 
 /** 网页按钮旁的“已保存”；存过整串的写明条数；再次收藏而没有写入任何内容时说明没有新内容。长文只存了摘要时为空，留给按钮的提示。 */
 export function savedStatusText(unchanged: boolean, partial = false, thread?: ThreadProgress): string {
-  return thread !== undefined ? threadText(thread) : partial ? "" : unchanged ? "已经存过，没有新内容" : "已保存";
+  return thread !== undefined ? threadText(thread) : partial ? "" : t(unchanged ? "statusUnchanged" : "saved");
 }
 
 /** 网页按钮旁的媒体状态。没有下载的不算“完成”，说明一直保留。长文只存了摘要、要下载的都下载好了时为空。 */
 export function mediaStatusText(p: Extract<MaterialProgress, { state: "media" }>): string {
   if (p.article_partial && p.done === p.total && p.thread === undefined) return "";
-  const saved = p.thread === undefined ? "已保存" : threadText(p.thread);
-  const videos = p.videos === 0 ? [] : [`${p.videos === 1 ? "视频" : `${p.videos} 个视频`}没有下载`];
+  const saved = p.thread === undefined ? t("saved") : threadText(p.thread);
+  const videos = p.videos === 0 ? [] : [p.videos === 1 ? t("statusVideoMissing") : t("statusVideosMissing", p.videos)];
   if (p.total === 0) return [savedStatusText(p.unchanged, false, p.thread), ...videos].join(" · ");
   const finished = p.done + p.too_large + p.failed >= p.total;
   if (finished && p.total === 1 && p.note !== null) return [saved, p.note, ...videos].join(" · ");
-  const parts = [`${saved} · 媒体 ${p.done}/${p.total}${p.done === p.total ? " 完成" : ""}`];
-  if (!finished && p.percent !== null) parts.push(`当前 ${p.percent}%`);
-  if (p.too_large > 0) parts.push(`${p.too_large} 个超过上限，没有下载`);
-  if (p.failed > 0) parts.push(`${p.failed} 个下载失败`);
+  const parts = [saved, t(p.done === p.total ? "statusMediaDone" : "statusMedia", p.done, p.total)];
+  if (!finished && p.percent !== null) parts.push(t("statusPercent", p.percent));
+  if (p.too_large > 0) parts.push(t("statusTooLarge", p.too_large));
+  if (p.failed > 0) parts.push(t("statusDownloadFailed", p.failed));
   if (finished) parts.push(...videos);
   return parts.join(" · ");
 }

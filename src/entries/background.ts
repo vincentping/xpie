@@ -14,7 +14,8 @@ import { REMIND_INTERACTIONS, recordMissed } from "../lib/workspace/missed_inter
 import { createSerial, enqueueTask } from "../lib/workspace/write_queue.ts";
 import { CURRENT_KEY, type CurrentWorkspace } from "../lib/workspace/host.ts";
 import { SETTINGS_QUERIES_PER_SECOND, answerQuerySettings, parseQuerySettings } from "../lib/messaging/settings_requests.ts";
-import { SETTINGS_CACHE_KEY, type CachedSettings } from "../lib/workspace/settings.ts";
+import { SETTINGS_CACHE_KEY, cachedSettingsFor, type CachedSettings } from "../lib/workspace/settings.ts";
+import { colon, errorDetail, resolveLanguage, setLanguage, t } from "../lib/i18n/index.ts";
 import { computeMarks, parseQueryMarks, MARK_QUERIES_PER_SECOND } from "../lib/messaging/mark_requests.ts";
 
 // 管理页只在边栏中显示。点工具栏图标总是打开边栏；不提供开关，也不在标签页中打开。
@@ -22,6 +23,16 @@ import { computeMarks, parseQueryMarks, MARK_QUERIES_PER_SECOND } from "../lib/m
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((error: unknown) => console.error("设置边栏失败", error));
 
 // —— 待写队列（架构 §5）：内容脚本的写入请求先存进扩展源 IndexedDB，绑定当前 workspace_id，再通知管理页 ——
+
+// —— 界面语言：拒绝的原因与图标的提示按设置的语言写 ——
+
+setLanguage(resolveLanguage("system", chrome.i18n.getUILanguage()));
+/** 生成文字之前调用：管理页可能刚改过设置。 */
+async function followLanguage(): Promise<void> {
+  const current = await kvGet<CurrentWorkspace>(CURRENT_KEY);
+  const { language } = cachedSettingsFor(await kvGet<CachedSettings>(SETTINGS_CACHE_KEY), current?.workspace_id ?? null);
+  setLanguage(resolveLanguage(language, chrome.i18n.getUILanguage()));
+}
 
 /** 入队检查与写入之间不能插入另一个入队。 */
 const serial = createSerial();
@@ -43,7 +54,8 @@ const refreshReminder = createReminder({
   queue: idbQueue,
   kv,
   show: async (reminder) => {
-    await chrome.action.setTitle({ title: chrome.i18n.getMessage(reminder === null ? "actionTitle" : REMINDER_TITLES[reminder]) });
+    await followLanguage();
+    await chrome.action.setTitle({ title: t(reminder === null ? "actionTitle" : REMINDER_TITLES[reminder]) });
     await chrome.action.setBadgeText({ text: reminder === null ? "" : "!" });
   },
 });
@@ -100,11 +112,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
   if (!allow(String(sender.tab?.id ?? "none"))) {
-    sendResponse({ status: "rejected", reason: "请求过于频繁" });
+    sendResponse({ status: "rejected", reason: t("rejectTooOften") });
     return false;
   }
   const request = parsed.request;
   serial(async () => {
+    await followLanguage();
     // 先等已经收到的响应写进缓存：点“显示回复”后马上点“存整串”，也能带上新的几条。
     await cacheSerial(async () => {});
     const current = await kvGet<CurrentWorkspace>(CURRENT_KEY);
@@ -123,7 +136,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse(result);
       if (result.status !== "rejected") notifyManager();
     },
-    (error: unknown) => sendResponse({ status: "rejected", reason: `入队失败：${String(error)}` }),
+    (error: unknown) => sendResponse({ status: "rejected", reason: t("rejectQueueError", colon(errorDetail(error))) }),
   );
   return true;
 });
@@ -180,7 +193,7 @@ if (typeof __XPIE_DEV__ !== "undefined" && __XPIE_DEV__) {
         sendResponse(result);
         if (result.status !== "rejected") notifyManager();
       },
-      (error: unknown) => sendResponse({ status: "rejected", reason: `入队失败：${String(error)}` }),
+      (error: unknown) => sendResponse({ status: "rejected", reason: t("rejectQueueError", colon(errorDetail(error))) }),
     );
     return true;
   });

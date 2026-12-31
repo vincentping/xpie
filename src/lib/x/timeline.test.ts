@@ -99,7 +99,8 @@ test("自带的译文：取全文、还原实体、目标语言不分大小写�
   };
   assert.deepEqual(of(translated({ translation: " 甲 &amp; 乙\n&amp;lt;", preview_translation: "节选" })), { text: " 甲 & 乙\n&lt;", target: "zh-Hans", source_lang: "en" });
   assert.equal(of(translated({ destination_language: "ZH-Hant" }))?.target, "zh-Hant");
-  for (const destination of ["en", "zh-CN", "constructor", "", 5, null]) assert.equal(of(translated({ destination_language: destination })), null, String(destination));
+  assert.equal(of(translated({ destination_language: "en" }))?.target, "en");
+  for (const destination of ["ja", "zh-CN", "constructor", "", 5, null]) assert.equal(of(translated({ destination_language: destination })), null, String(destination));
   assert.equal(of(translated({}, { is_available: "true" })), null);
   assert.equal(of({ is_translatable: true }), null);
   // 上限按还原之后的长度算。

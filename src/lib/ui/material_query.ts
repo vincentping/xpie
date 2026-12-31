@@ -1,5 +1,6 @@
 // 素材的搜索与筛选。纯函数，在内存中的索引上做，不读文件。
 
+import { language } from "../i18n/index.ts";
 import { articlePlainText } from "../workspace/article_markdown.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
 
@@ -54,6 +55,6 @@ export function queryMaterials(entries: readonly MaterialEntry[], query: Materia
 export function tagCounts(entries: ReadonlyArray<{ tags: readonly string[] }>): Array<{ tag: string; count: number }> {
   const counts = new Map<string, number>();
   for (const entry of entries) for (const tag of entry.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  const { compare } = new Intl.Collator("zh-CN");
+  const { compare } = new Intl.Collator(language() === "zh_CN" ? "zh-CN" : "en");
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || compare(a.tag, b.tag));
 }

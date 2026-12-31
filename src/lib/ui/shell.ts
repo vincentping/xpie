@@ -1,6 +1,7 @@
 // 边栏的框架：视图切换、右侧页签、顶部一行、横条（只读、暂停、没有保存）、搁置的任务、主题。
 // 首次设置见 setup_page.ts，设置页见 settings_page.ts，素材列表见 material_panel.ts。
 
+import { joinClauses } from "../i18n/index.ts";
 import type { HeldTask, PostSummary } from "../workspace/write_queue.ts";
 import { askUser } from "./dialog.ts";
 import { button, byId, createListRenderer, el, showText } from "./dom.ts";
@@ -35,10 +36,10 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
   const count = byId(doc, "count-main");
   const issues = byId(doc, "write-issues");
   const heldPanel = byId(doc, "held-panel");
-  const labels = new Map<ViewName, string>([
-    ["main", t("tabMaterials")],
-    ["users", t("tabUsers")],
-    ["settings", t("settingsTitle")],
+  const labels = new Map<ViewName, () => string>([
+    ["main", () => t("tabMaterials")],
+    ["users", () => t("tabUsers")],
+    ["settings", () => t("settingsTitle")],
   ]);
   const systemDark = win.matchMedia("(prefers-color-scheme: dark)");
 
@@ -91,7 +92,7 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
     const readOnly = state.lock === "waiting";
     byId(doc, "read-only").hidden = !readOnly;
     const problem = manager.actionError();
-    showText(byId(doc, "action-error"), problem === "" ? "" : t("actionFailed", problem));
+    showText(byId(doc, "action-error"), problem);
 
     byId(doc, "paused").hidden = paused === null;
     if (paused !== null) {
@@ -139,12 +140,12 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
     // 首次设置时没有别的页可去，不显示页签（开发构建中有“开发”页）。
     doc.body.classList.toggle("no-rail", !entered && tabs.every((tab) => tab.dataset.page !== "dev"));
     top.hidden = view === null || view === "setup";
-    title.textContent = view === null ? "" : (labels.get(view) ?? "");
+    title.textContent = view === null ? "" : (labels.get(view)?.() ?? "");
     back.hidden = view !== "settings";
     gear.hidden = view === "settings" || !entered;
     const reasons = attentionReasons(state).map(({ key, count }) => t(key, count));
     byId(doc, "attention").hidden = reasons.length === 0;
-    const gearTitle = reasons.length === 0 ? t("settingsTitle") : t("settingsTitleAttention", reasons.join("；"));
+    const gearTitle = reasons.length === 0 ? t("settingsTitle") : t("settingsTitleAttention", joinClauses(reasons));
     if (gear.title !== gearTitle) {
       gear.title = gearTitle;
       gear.setAttribute("aria-label", gearTitle);
@@ -180,7 +181,7 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
       show("main");
     },
     addTab(name, label) {
-      labels.set(name, label);
+      labels.set(name, () => label);
       const tab = button(doc, label, () => {});
       tab.setAttribute("role", "tab");
       tab.dataset.page = name;

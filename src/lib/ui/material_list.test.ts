@@ -8,7 +8,6 @@ import { bindMedia, isBlobUrl, type MediaElement } from "./media_urls.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
 
 const messages = JSON.parse(readFileSync(join(import.meta.dirname, "../../../static/_locales/zh_CN/messages.json"), "utf8")) as Record<string, { message: string }>;
-(globalThis as { chrome?: unknown }).chrome = { i18n: { getMessage: (key: string, values: string[]) => messages[key]!.message.replace(/\$(\d)/g, (_m, n: string) => values[Number(n) - 1] ?? "") } };
 
 class FakeElement {
   textContent: string | null = null;

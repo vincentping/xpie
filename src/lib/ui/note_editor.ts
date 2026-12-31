@@ -1,11 +1,12 @@
 // 标签与备注的编辑器：素材详情与用户详情共用。标签回车就保存，备注自动保存；文件被外部改动时不覆盖；没有保存成功的输入一直保留。
 
+import { errorDetail } from "../i18n/index.ts";
 import type { EditResult } from "../workspace/material_edit.ts";
 import type { NotePatch } from "../workspace/material_format.ts";
 import { button, createListRenderer, el } from "./dom.ts";
 import { createNoteSaver, type NoteState } from "./note_saver.ts";
 import type { DraftSlot } from "./note_draft.ts";
-import { t } from "./text.ts";
+import { live, reasonText, t } from "./text.ts";
 
 type Failure = Extract<EditResult, { ok: false }>;
 /** 输入标签时最多提示几个已有的。 */
@@ -47,21 +48,24 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
     line.hidden = failure === null;
     line.replaceChildren();
     if (failure === null) return;
-    line.append(el(doc, "span", "", t("notSaved", failure.reason)));
-    if (!options.gone()) line.append(button(doc, failure.code === "conflict" ? t("loadFile") : t("revertInput"), revert));
+    const reason = reasonText(failure);
+    line.append(el(doc, "span", "", () => t("notSaved", reason())));
+    if (!options.gone()) line.append(button(doc, () => t(failure.code === "conflict" ? "loadFile" : "revertInput"), revert));
   };
 
   const tagRow = el(doc, "div", "chips");
   const tagInput = doc.createElement("input");
   tagInput.type = "text";
-  tagInput.placeholder = t("tagPlaceholder");
-  tagInput.setAttribute("aria-label", t("tagPlaceholder"));
+  live(tagInput, () => {
+    tagInput.placeholder = t("tagPlaceholder");
+    tagInput.setAttribute("aria-label", t("tagPlaceholder"));
+  });
   tagInput.setAttribute("data-xpie-control", `${options.prefix}tag_input`);
   const suggestions = doc.createElement("datalist");
   suggestions.id = `${options.prefix}tag-suggestions`;
   tagInput.setAttribute("list", suggestions.id);
   // 中文输入法的第一次回车只是结束组字。
-  const tagHint = el(doc, "p", "hint", t("tagEnterHint"));
+  const tagHint = el(doc, "p", "hint", () => t("tagEnterHint"));
   const tagError = el(doc, "p", "error");
   tagError.setAttribute("role", "alert");
   tagError.hidden = true;
@@ -110,7 +114,7 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
       const base = tagBase;
       const next = change(base);
       if (closed || JSON.stringify(next) === JSON.stringify(base)) return true;
-      const result = await options.save({ tags: next }, { tags: [...base] }).catch((error: unknown): EditResult => ({ ok: false, code: "error", reason: String(error) }));
+      const result = await options.save({ tags: next }, { tags: [...base] }).catch((error: unknown): EditResult => ({ ok: false, code: "error", reason: errorDetail(error) }));
       if (closed) return true;
       if (result.ok) {
         tagBase = next;
@@ -174,8 +178,10 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
   const note = doc.createElement("textarea");
   note.rows = 5;
   note.value = first.note;
-  note.placeholder = t("notePlaceholder");
-  note.setAttribute("aria-label", t("noteTitle"));
+  live(note, () => {
+    note.placeholder = t("notePlaceholder");
+    note.setAttribute("aria-label", t("noteTitle"));
+  });
   note.setAttribute("data-xpie-control", `${options.prefix}note_input`);
   const noteState = el(doc, "span", "hint");
   noteState.setAttribute("role", "status");
@@ -183,7 +189,7 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
   noteError.setAttribute("role", "alert");
   noteError.hidden = true;
   /** 写入停着时草稿不放进只读的输入框（分不清哪些已写进文件），只写明有草稿。 */
-  const pendingHint = el(doc, "p", "hint", t("notePending"));
+  const pendingHint = el(doc, "p", "hint", () => t("notePending"));
   pendingHint.setAttribute("data-xpie-note-pending", "");
   pendingHint.hidden = true;
   /** 只读取草稿，不改动。 */
@@ -196,7 +202,7 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
     value: () => note.value,
     save: (text, base) => options.save({ note: text }, { note: base }),
     onState: (state: NoteState) => {
-      noteState.textContent = state.kind === "saving" ? t("saving") : state.kind === "saved" ? t("saved") : "";
+      live(noteState, () => (noteState.textContent = state.kind === "saving" ? t("saving") : state.kind === "saved" ? t("saved") : ""));
       if (state.kind === "saved") keepDraft();
       if (state.kind === "saving" || state.kind === "editing") return;
       showFailure(noteError, state.kind === "failed" ? state.failure : null, () => {
@@ -254,9 +260,9 @@ export function createNoteEditor(doc: Document, win: Window & typeof globalThis,
   };
   doc.addEventListener("visibilitychange", onHidden);
 
-  const tagTitle = el(doc, "h3", "", t("tagsTitle"));
-  const noteTitle = el(doc, "h3", "", t("noteTitle"));
-  noteTitle.append(noteState);
+  const tagTitle = el(doc, "h3", "", () => t("tagsTitle"));
+  const noteTitle = el(doc, "h3", "");
+  noteTitle.append(el(doc, "span", "", () => t("noteTitle")), noteState);
 
   return {
     nodes: [tagTitle, tagRow, tagInput, suggestions, tagHint, tagError, noteTitle, note, pendingHint, noteError] as HTMLElement[],

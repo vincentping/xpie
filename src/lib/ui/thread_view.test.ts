@@ -4,7 +4,6 @@ import { FakeNode, fakeDocument } from "../../../tests/helpers/fake_document.ts"
 import type { IndexedThreadPost } from "../workspace/material_scan.ts";
 import { renderThreadPost } from "./thread_view.ts";
 
-(globalThis as { chrome?: unknown }).chrome ??= { i18n: { getMessage: (key: string) => key, getUILanguage: () => "zh-CN" } };
 
 const POST: IndexedThreadPost = {
   post_id: "12",

@@ -5,6 +5,7 @@
 import type { DebugWriteSnapshot, EnqueueReply } from "../messaging/write_requests.ts";
 import type { SaveMaterialTask } from "../messaging/save_requests.ts";
 import type { SaveInteractionTask } from "../messaging/interaction_requests.ts";
+import { colon, errorDetail, t } from "../i18n/index.ts";
 import { interactionPath } from "./interaction_format.ts";
 
 /** 待写队列上限：条数与字节数（按任务 JSON 的 UTF-8 字节计）。 */
@@ -58,9 +59,6 @@ export function memoryQueueStore(): QueueStore & { map: Map<string, QueuedTask> 
 
 export type EnqueueResult = EnqueueReply;
 
-/** 首次设置完成前在 X 页面上点“存素材”。 */
-export const NO_WORKSPACE = "还没有选择文件夹：先点 XPie 图标选择文件夹";
-
 export type QueueLimits = { maxTasks: number; maxBytes: number; maxTaskBytes: number };
 export const DEFAULT_LIMITS: QueueLimits = { maxTasks: MAX_QUEUE_TASKS, maxBytes: MAX_QUEUE_BYTES, maxTaskBytes: MAX_TASK_BYTES };
 
@@ -85,15 +83,15 @@ export async function enqueueTask(
   context: { workspace_id: string | null; tab_id: number | null; now: Date },
   limits: QueueLimits = request.type === "save_interaction" ? INTERACTION_LIMITS : DEFAULT_LIMITS,
 ): Promise<EnqueueResult> {
-  if (context.workspace_id === null) return { status: "rejected", reason: NO_WORKSPACE };
+  if (context.workspace_id === null) return { status: "rejected", reason: t("rejectNoFolder") };
   const all = await store.list();
   const tasks = all.filter((t) => t.workspace_id === context.workspace_id && (t.request.type === "save_interaction") === (request.type === "save_interaction"));
   if (all.some((t) => t.task_id === request.task_id)) return { status: "duplicate", task_id: request.task_id, pending: tasks.length };
   const bytes = taskBytes(request);
-  if (bytes > limits.maxTaskBytes) return { status: "rejected", reason: "任务过大" };
+  if (bytes > limits.maxTaskBytes) return { status: "rejected", reason: t("rejectTooLarge") };
   const totalBytes = tasks.reduce((sum, t) => sum + t.bytes, 0);
   if (tasks.length + 1 > limits.maxTasks || totalBytes + bytes > limits.maxBytes) {
-    return { status: "rejected", reason: `等待写入的已满 ${tasks.length} 条，请打开边栏处理` };
+    return { status: "rejected", reason: t("rejectQueueFull", tasks.length) };
   }
   const seq = all.reduce((max, t) => Math.max(max, t.seq), 0) + 1;
   await store.put({ task_id: request.task_id, seq, workspace_id: context.workspace_id, tab_id: context.tab_id, queued_at: context.now.toISOString(), bytes, request });
@@ -197,7 +195,7 @@ export async function drainQueue(deps: DrainDeps): Promise<DrainSummary> {
     try {
       result = await deps.execute(task, merged);
     } catch (error) {
-      result = { ok: false, action: "hold", reason: `写入出错：${String(error)}`, path: null };
+      result = { ok: false, action: "hold", reason: t("writeError", colon(errorDetail(error))), path: null };
     }
     if (result.ok) {
       await deps.beforeAck?.(task);

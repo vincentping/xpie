@@ -29,7 +29,7 @@ const TIMELINE = withTranslations(readFileSync(join(import.meta.dirname, "..", "
 /** 给 602、603 加上 X 自带的译文：603 是中文，602 是英文（不保存）。字段结构同 20261222_x_translated_*.json。 */
 function withTranslations(text: string): string {
   const json = JSON.parse(text);
-  const languages: Record<string, string> = { "1000000000000000602": "en", "1000000000000000603": "zh" };
+  const languages: Record<string, string> = { "1000000000000000602": "ja", "1000000000000000603": "zh" };
   const visit = (value: any): void => {
     if (value === null || typeof value !== "object") return;
     const target = languages[value.rest_id];
@@ -204,7 +204,7 @@ test("收藏 → 落盘 → 图片下载；刷新后显示已存", async () => {
   await expect(x.locator(`#a603 [data-xpie-action="save"]:not([data-xpie-quote])`)).not.toContainText(SAVED_LABEL);
 });
 
-test("X 自带中文译文的帖子：收藏时一起保存，详情中按文本并排显示；译文不是中文的不保存", async () => {
+test("X 自带中文译文的帖子：收藏时一起保存，详情中按文本并排显示；译文不是中文或英文的不保存", async () => {
   const manager = await openManager("ws_translation");
   const x = await openX();
 

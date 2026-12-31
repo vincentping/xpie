@@ -111,7 +111,7 @@ test("report_capture：译文合规时按字段保留，不合规时只丢译文
     return result.posts[0]!.translation;
   };
   assert.deepEqual(received({ ...T, engine: "evil", translated_at: "2020-01-01T00:00:00.000Z" }), T);
-  const bad = [undefined, null, "译文", [T], { ...T, text: " \n" }, { ...T, text: 5 }, { ...T, text: "x".repeat(50001) }, { ...T, target: "zh" }, { ...T, target: "en" }, { ...T, source_lang: "English" }, { ...T, source_lang: "en" + "-abcd".repeat(10) }, { text: "译文" }];
+  const bad = [undefined, null, "译文", [T], { ...T, text: " \n" }, { ...T, text: 5 }, { ...T, text: "x".repeat(50001) }, { ...T, target: "zh" }, { ...T, target: "ja" }, { ...T, source_lang: "English" }, { ...T, source_lang: "en" + "-abcd".repeat(10) }, { text: "译文" }];
   for (const translation of bad) assert.equal(received(translation), null);
 });
 

@@ -8,13 +8,19 @@ import { join } from "node:path";
 /** 测试构建（node build.mjs --test）：__XPIE_TEST__ 为 true，管理页有 globalThis.xpieTest。 */
 const DIST = join(import.meta.dirname, "..", "..", "dist_test");
 
+/** Linux 上 Chromium 的界面语言看环境变量 LANGUAGE，其他系统看 --lang；locale 是网页看到的语言。 */
+const browserLanguage = (language: string) => ({ locale: language, env: { ...process.env, LANGUAGE: language.replace("-", "_") } as Record<string, string> });
+
 export type XRoute = { status?: number; contentType?: string; body: string | Buffer };
 
 /** 回放的媒体主机（其他主机一律中止：自动化测试不访问真实网站）。 */
 const MEDIA_HOSTS = new Set(["pbs.twimg.com", "video.twimg.com"]);
 
-/** 用全新的用户数据目录启动 Chromium 并加载 dist_test/ 中的扩展。调用方负责 context.close()。 */
-export async function launchWithExtension(): Promise<{ context: BrowserContext; extensionId: string }> {
+/**
+ * 用全新的用户数据目录启动 Chromium 并加载 dist_test/ 中的扩展。调用方负责 context.close()。
+ * language：浏览器的界面语言（chrome.i18n.getUILanguage()）。默认固定为中文，不跟随运行测试的机器。
+ */
+export async function launchWithExtension(language: "zh-CN" | "en-US" = "zh-CN"): Promise<{ context: BrowserContext; extensionId: string }> {
   if (!existsSync(join(DIST, "manifest.json"))) {
     throw new Error(`找不到 ${DIST}/manifest.json：请先做测试构建 node build.mjs --test（npm run e2e 会先构建）`);
   }
@@ -22,7 +28,8 @@ export async function launchWithExtension(): Promise<{ context: BrowserContext; 
   // channel "chromium" 使用完整 Chromium 的新无头模式，支持加载扩展。
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium",
-    args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
+    ...browserLanguage(language),
+    args: [`--lang=${language}`, `--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
   });
   try {
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));

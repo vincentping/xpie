@@ -1,6 +1,7 @@
 // 素材的一条（列表）与一格（媒体墙）。只生成元素，读文件见 media_urls.ts，分批见 material_browser.ts。
 // 正文、译文、作者名、标签一律按文本插入。
 
+import { colon, joinClauses, technical } from "../i18n/index.ts";
 import { expandLinks } from "./linked_text.ts";
 import type { IndexedMedia, MaterialEntry } from "../workspace/material_scan.ts";
 import { el } from "./dom.ts";
@@ -97,7 +98,7 @@ export function renderCard(doc: Document, entry: MaterialEntry): Rendered {
   if (!entry.media_complete) foot.append(el(doc, "span", "", t("mediaIncomplete")));
   const lost = article !== null && article.full_text && article.markdown === null;
   if (lost) foot.append(el(doc, "span", "error", t("articleLost")));
-  if (entry.problem?.includes("note.json")) foot.append(el(doc, "span", "error", t("noteUnreadable")));
+  if (entry.note_error !== undefined) foot.append(el(doc, "span", "error", t("noteUnreadable")));
   if (foot.childElementCount !== 0) body.append(foot);
   button.append(body);
 
@@ -119,6 +120,15 @@ export function renderCell(doc: Document, entry: MaterialEntry, index: number): 
   const { box, thumb } = thumbnail(doc, media, media.type === "photo" ? "" : typeLabel(media.type));
   button.append(box);
   return { node, thumb: thumb === null ? null : { element: thumb, file: media.file } };
+}
+
+/** 这条素材的文件有什么问题；没有时为空。 */
+export function problemText(entry: MaterialEntry): string {
+  const lost = entry.article !== null && entry.article.full_text && entry.article.markdown === null;
+  return joinClauses([
+    ...(entry.note_error === undefined ? [] : [t("noteJsonUnreadable", colon(technical(entry.note_error)))]),
+    ...(lost ? [t("articleFileMissing")] : []),
+  ]);
 }
 
 /** 未完成的保存：只有 note.json 的目录，提示、不当作素材、不删除。 */

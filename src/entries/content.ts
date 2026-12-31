@@ -1,4 +1,5 @@
 // ISOLATED world，document_start。只组装模块，业务逻辑在 lib/。
+import { colon, language, resolveLanguage, setLanguage, t, type LanguageSetting } from "../lib/i18n/index.ts";
 import { listenToBridge } from "../lib/messaging/bridge_channel.ts";
 import { buildCaptureRequests, dropInvalidMedia } from "../lib/messaging/capture_requests.ts";
 import { parseCreatedPost, parseWriteAction } from "../lib/x/actions.ts";
@@ -73,38 +74,57 @@ listenToBridge(window, {
   },
 });
 
-/** 按钮与标记的显示开关：页面加载、重新获得焦点时向 Service Worker 查询。 */
+/** 读到设置之前按浏览器的语言。 */
+const followLanguage = (setting: LanguageSetting): boolean => setLanguage(resolveLanguage(setting, chrome.i18n.getUILanguage()));
+followLanguage("system");
+
+/** 按钮与标记的显示开关、界面语言：页面加载、重新获得焦点时向 Service Worker 查询。 */
 const pageSettings = createPageSettings({
   query: (request) => chrome.runtime.sendMessage(request),
   setTimer: (fn, ms) => setTimeout(fn, ms),
-  onChange: () => postButtons?.refresh(),
+  onChange: () => {
+    followLanguage(pageSettings.current()?.language ?? "system");
+    // 设置变了，按钮会重新生成，状态文字随之按新的语言写。
+    postButtons?.refresh();
+  },
 });
 void pageSettings.refresh();
 window.addEventListener("focus", () => void pageSettings.refresh());
 
 // —— 帖子上的“存素材”与下载按钮 ——
 
-/** 每条帖子在本页的按钮上的状态文字。 */
-const postStatus = new Map<string, string>();
+/** 每条帖子在本页的按钮上的状态文字；换语言后重新生成。 */
+const postStatus = new Map<string, () => string>();
 const registry = createControlsRegistry();
 
-function setPostStatus(postId: string, text: string): void {
+function setPostStatus(postId: string, text: () => string): void {
   postStatus.set(postId, text);
-  registry.each(postId, (c) => c.setStatus(text));
+  registry.each(postId, (c) => c.setStatus(text()));
+}
+
+/** 扩展其他部分给出的原因已经是写好的文字：换语言后不再显示它，只留外层那句话。 */
+function given(reason: string): () => string {
+  const written = language();
+  return () => (language() === written ? reason : "");
 }
 
 async function onSave(click: ButtonClick): Promise<void> {
-  setPostStatus(click.post_id, "发送中……");
+  setPostStatus(click.post_id, () => t("statusSending"));
   let reply;
   try {
     reply = parseEnqueueReply(await chrome.runtime.sendMessage(click.action === "save_thread" ? buildSaveThread(click.post_id) : buildSavePost(click.post_id, click.action === "download")));
   } catch {
-    setPostStatus(click.post_id, "发送失败（扩展已重新加载？请刷新页面）");
+    setPostStatus(click.post_id, () => t("statusSendFailed"));
     return;
   }
-  if (reply === null) setPostStatus(click.post_id, "没有有效的回复");
-  else if (reply.status === "rejected") setPostStatus(click.post_id, `没有保存：${reply.reason}`);
-  else setPostStatus(click.post_id, `排队中（队列 ${reply.pending} 条；没有写入时请打开边栏查看）`);
+  if (reply === null) setPostStatus(click.post_id, () => t("statusNoReply"));
+  else if (reply.status === "rejected") {
+    const reason = given(reply.reason);
+    setPostStatus(click.post_id, () => t("notSaved", colon(reason())));
+  } else {
+    const { pending } = reply;
+    setPostStatus(click.post_id, () => t("statusQueued", pending));
+  }
 }
 
 // —— 网页内回显。新出现的帖子攒一批查询，结果只有布尔标记 ——
@@ -155,7 +175,7 @@ postButtons = mountPostButtons(document, {
   onMount: (controls) => {
     registry.add(controls);
     const status = postStatus.get(controls.post_id);
-    if (status !== undefined) controls.setStatus(status);
+    if (status !== undefined) controls.setStatus(status());
     showMarks(controls);
     if (pageSettings.current()?.show_marks) marksBatcher.add(controls.post_id);
   },
@@ -166,13 +186,16 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   const progress = parseMaterialProgress(message, sender, chrome.runtime.id);
   if (progress === null) return false;
   if (progress.state === "saved") {
-    setPostStatus(progress.post_id, savedStatusText(progress.unchanged, progress.article_partial, progress.thread));
+    setPostStatus(progress.post_id, () => savedStatusText(progress.unchanged, progress.article_partial, progress.thread));
     applySaved(progress.post_id, marksAfterSave(marks.get(progress.post_id), progress.translated, progress.article_partial, progress.thread));
-  } else if (progress.state === "failed") setPostStatus(progress.post_id, `保存失败：${progress.reason}`);
-  else if (progress.state === "held") setPostStatus(progress.post_id, "没有写入，请在边栏中处理");
-  else if (progress.state === "discarded") setPostStatus(progress.post_id, "已放弃");
+  } else if (progress.state === "failed") {
+    const reason = given(progress.reason);
+    setPostStatus(progress.post_id, () => t("statusFailed", colon(reason())));
+  } else if (progress.state === "held") setPostStatus(progress.post_id, () => t("statusHeld"));
+  else if (progress.state === "discarded") setPostStatus(progress.post_id, () => t("statusDiscarded"));
   else {
-    setPostStatus(progress.post_id, mediaStatusText(progress));
+    const note = given(progress.note ?? "");
+    setPostStatus(progress.post_id, () => mediaStatusText({ ...progress, note: note() === "" ? null : note() }));
     applySaved(progress.post_id, marksAfterMedia(marks.get(progress.post_id), progress));
   }
   return false;

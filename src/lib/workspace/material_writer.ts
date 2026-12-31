@@ -3,11 +3,14 @@
 // 先 note.json（有才写）、再 article.md（长文的全文）、最后 meta.json（提交标记）；之后每次修改都是单文件原子替换。
 // 重放同一任务的结果与执行一次相同；不覆盖被外部改动的文件（file_stamps，提示用户）。
 
+import { colon, parens, t, technical } from "../i18n/index.ts";
 import { compareStamp, stampOf, type StampStore } from "./file_stamps.ts";
 import { fileAt, fileIfExists, writeWhole, type WsDirHandle } from "./fs_types.ts";
 import { buildArticle } from "./material_check.ts";
 import {
+  UnsavableError,
   buildMeta,
+  errorText,
   formatMaterialJson,
   materialDir,
   mergeNote,
@@ -45,7 +48,8 @@ export class Conflict extends Error {
   }
 }
 
-const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+/** 已有的文件认不出来；error 是校验或解析给出的原因。 */
+const unrecognized = (error: unknown): string => t("fileUnrecognizedKept", parens(technical(errorText(error))));
 
 const join = (segments: readonly string[]): string => segments.join("/");
 
@@ -79,8 +83,8 @@ export async function checkUnchanged(root: WsDirHandle, segments: readonly strin
   const path = join(segments);
   const change = compareStamp(path, await stamps.get(path), await fileIfExists(root, segments));
   if (change === null) return;
-  if (change.change === "deleted") throw new Conflict("ExternalDeletedError", path, "文件被外部删除，没有重新创建");
-  throw new Conflict("ExternalModifiedError", path, "文件被外部修改，没有覆盖");
+  if (change.change === "deleted") throw new Conflict("ExternalDeletedError", path, t("fileDeleted"));
+  throw new Conflict("ExternalModifiedError", path, t("fileModified"));
 }
 
 /** 整体替换一个文件；被外部改动的不覆盖。 */
@@ -131,7 +135,7 @@ export async function readNote(root: WsDirHandle, segments: readonly string[]): 
   try {
     return parseNote(text);
   } catch (error) {
-    throw new Conflict("UnrecognizedFileError", join(segments), `文件内容无法识别，没有覆盖（${errorText(error)}）`);
+    throw new Conflict("UnrecognizedFileError", join(segments), unrecognized(error));
   }
 }
 
@@ -141,7 +145,7 @@ export async function executeSaveMaterial(root: WsDirHandle, task: SaveMaterialT
   try {
     dir = materialDir(task.post.id);
   } catch (error) {
-    return { status: "failed", reason: String(error) };
+    return { status: "failed", reason: technical(String(error)) };
   }
   const metaSegments = [...dir, "meta.json"];
   const noteSegments = [...dir, "note.json"];
@@ -159,14 +163,14 @@ export async function executeSaveMaterial(root: WsDirHandle, task: SaveMaterialT
       try {
         meta = buildMeta(task.post, task.created_at);
       } catch (error) {
-        return { status: "failed", reason: error instanceof Error ? error.message : String(error) };
+        return { status: "failed", reason: errorText(error) };
       }
       created = true;
     } else {
       try {
         meta = parseMeta(existingMeta, task.post.id);
       } catch (error) {
-        throw new Conflict("UnrecognizedFileError", join(metaSegments), `文件内容无法识别，没有覆盖（${errorText(error)}）`);
+        throw new Conflict("UnrecognizedFileError", join(metaSegments), unrecognized(error));
       }
     }
 
@@ -178,7 +182,7 @@ export async function executeSaveMaterial(root: WsDirHandle, task: SaveMaterialT
       try {
         ({ meta: base, markdown } = buildArticle(base, article, article.blocks));
       } catch (error) {
-        return { status: "failed", reason: `不能保存：${errorText(error)}` };
+        return { status: "failed", reason: new UnsavableError(error).message };
       }
     }
     // 整串（契约 §4.4）：在长文的封面与插图之后，各条的媒体都接在 media 末尾。
@@ -190,7 +194,7 @@ export async function executeSaveMaterial(root: WsDirHandle, task: SaveMaterialT
     try {
       merged = mergeNote(existingNote, task.translation, threadTranslations(base, task.thread));
     } catch (error) {
-      return { status: "failed", reason: `译文不合规：${String(error)}` };
+      return { status: "failed", reason: t("translationInvalid", colon(technical(String(error)))) };
     }
     const next = wanted(created ? base : await reconcile(root, base));
     const writeMeta = created || JSON.stringify(next) !== JSON.stringify(meta);
@@ -235,7 +239,7 @@ export async function applyMediaStatus(root: WsDirHandle, postId: string, index:
   try {
     meta = parseMeta(text, postId);
   } catch (error) {
-    return { status: "conflict", reason: `文件内容无法识别，没有覆盖（${errorText(error)}）`, path: join(segments), error: "UnrecognizedFileError" };
+    return { status: "conflict", reason: unrecognized(error), path: join(segments), error: "UnrecognizedFileError" };
   }
   if (meta.media[index]?.status === status) return { status: "unchanged", meta };
   const next = withMediaStatus(meta, index, status);

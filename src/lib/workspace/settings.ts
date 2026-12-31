@@ -1,5 +1,6 @@
 // workspace.json 中的用户设置（契约 §1.1）。纯函数：解析、修改 workspace.json 的文本、发给网页的部分。
 
+import type { LanguageSetting } from "../i18n/index.ts";
 import { parseWorkspaceJson } from "./workspace_meta.ts";
 
 export type VideoQuality = "highest" | "balanced";
@@ -15,9 +16,11 @@ export type Settings = {
   /** 记录用户自己的点赞、回复、转发、引用、加书签。 */
   record_interactions: boolean;
   theme: "system" | "light" | "dark";
+  /** 界面语言。system：跟随浏览器。 */
+  language: LanguageSetting;
 };
 
-export type PageSettings = Pick<Settings, "show_save_button" | "show_marks">;
+export type PageSettings = Pick<Settings, "show_save_button" | "show_marks" | "language">;
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   auto_download_video: false,
@@ -27,6 +30,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   show_marks: true,
   record_interactions: true,
   theme: "system",
+  language: "system",
 });
 
 const isBoolean = (v: unknown): boolean => typeof v === "boolean";
@@ -40,6 +44,7 @@ const VALID: { readonly [K in keyof Settings]: (value: unknown) => boolean } = {
   show_marks: isBoolean,
   record_interactions: isBoolean,
   theme: oneOf("system", "light", "dark"),
+  language: oneOf("system", "zh_CN", "en"),
 };
 
 const FIELDS = Object.keys(DEFAULT_SETTINGS) as Array<keyof Settings>;
@@ -74,8 +79,8 @@ export function withSettings(workspaceJsonText: string, patch: Partial<Settings>
 
 /** 网页需要的部分（架构 §5a 的 query_settings）；其他设置不发给网页。 */
 export function pageSettings(settings: Settings): PageSettings {
-  const { show_save_button, show_marks } = settings;
-  return { show_save_button, show_marks };
+  const { show_save_button, show_marks, language } = settings;
+  return { show_save_button, show_marks, language };
 }
 
 /** 扩展源 IndexedDB 中的设置缓存（kv）：管理页写，Service Worker 回答 query_settings 时读。 */

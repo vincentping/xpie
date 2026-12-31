@@ -15,7 +15,7 @@ export type CachedTranslation = PostTranslation & { translated_at: string };
 export type PostCacheEntry = {
   id: string;
   post: MaterialPostInput;
-  /** X 给出的中文译文。旧版本写的条目没有这个字段，按 null 处理。 */
+  /** X 给出的译文。旧版本写的条目没有这个字段，按 null 处理。 */
   translation: CachedTranslation | null;
   /** 最近一次看到的时间（毫秒），淘汰按它。 */
   seen_at: number;

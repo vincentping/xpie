@@ -5,7 +5,6 @@ import type { QuotedMeta } from "../workspace/material_format.ts";
 import { linkedText, splitLinks } from "./linked_text.ts";
 import { renderQuoted } from "./quoted_view.ts";
 
-(globalThis as { chrome?: unknown }).chrome ??= { i18n: { getMessage: (key: string) => key, getUILanguage: () => "zh-CN" } };
 
 const links = [{ url: "https://t.co/aB1", expanded_url: "https://example.com/a?b=1&c=2" }];
 const nodes = (list: Node[]): FakeNode[] => list as unknown as FakeNode[];

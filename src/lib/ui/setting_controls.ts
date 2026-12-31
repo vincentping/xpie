@@ -1,5 +1,6 @@
 // 设置项（契约 §1.1）：页面上带 data-xpie-setting="<字段名>" 的 <select> 与复选框，改了就写进 workspace.json。
 
+import { errorDetail } from "../i18n/index.ts";
 import type { Host } from "../workspace/host.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../workspace/settings.ts";
 import { canEditSettings } from "./panel_state.ts";
@@ -29,7 +30,7 @@ function show(doc: Document, control: Control, field: Field, value: unknown): vo
   if (select.value !== text) select.value = text;
 }
 
-export function mountSettingControls(doc: Document, host: Host, options: { onChange(): void; onResult(problem: string): void }): { render(): void } {
+export function mountSettingControls(doc: Document, host: Host, options: { onChange(): void; onResult(problem: string | null): void }): { render(): void } {
   const controls = Array.from(doc.querySelectorAll<Control>("[data-xpie-setting]"));
   /** 正在保存的值：保存完之前界面显示它，不闪回旧值。值里的编号用来认出是不是最后一次修改。 */
   const pending = new Map<Field, { value: unknown; id: number }>();
@@ -44,9 +45,9 @@ export function mountSettingControls(doc: Document, host: Host, options: { onCha
     const id = ++lastId;
     pending.set(field, { value, id });
     options.onChange();
-    const result = await host.updateSettings({ [field]: value }).catch((error: unknown) => ({ ok: false as const, reason: String(error) }));
+    const result = await host.updateSettings({ [field]: value }).catch((error: unknown) => ({ ok: false as const, reason: errorDetail(error) }));
     if (pending.get(field)?.id === id) pending.delete(field);
-    options.onResult(result.ok ? "" : result.reason);
+    options.onResult(result.ok ? null : result.reason);
     options.onChange();
   };
 

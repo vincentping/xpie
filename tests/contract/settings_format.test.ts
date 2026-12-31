@@ -39,6 +39,8 @@ const DEFAULTS = {
   ...(mod !== undefined && "show_download_button" in mod.DEFAULT_SETTINGS ? { show_download_button: true } : {}),
   show_marks: true,
   theme: "system",
+  // 界面语言，见文件末尾。
+  ...(mod !== undefined && "language" in mod.DEFAULT_SETTINGS ? { language: "system" } : {}),
   // 记录互动的开关，见文件末尾。
   ...(mod === undefined || "record_interactions" in mod.DEFAULT_SETTINGS ? { record_interactions: true } : {}),
 };
@@ -83,7 +85,7 @@ contract("以前的翻译设置当作不认识的字段：读取时忽略，修�
 });
 
 contract("发给网页的只有网页要用的设置（架构 §5a）", (m) => {
-  assert.deepEqual(Object.keys(m.pageSettings(DEFAULTS)).filter((k) => k !== "show_download_button").sort(), ["show_marks", "show_save_button"]);
+  assert.deepEqual(Object.keys(m.pageSettings(DEFAULTS)).filter((k) => k !== "show_download_button" && k !== "language").sort(), ["show_marks", "show_save_button"]);
 });
 
 test("“显示下载按钮”已删去：当作不认识的字段，读取时忽略，改其他设置时保留", mod !== undefined && !("show_download_button" in mod.DEFAULT_SETTINGS) ? {} : { todo: "待实现" }, () => {
@@ -99,4 +101,16 @@ test("记录互动的开关：默认开，不合规时取默认值，不发给�
   assert.equal(mod!.parseSettings({ record_interactions: false }).record_interactions, false);
   assert.equal(mod!.parseSettings({ record_interactions: "no" }).record_interactions, true);
   assert.equal("record_interactions" in mod!.pageSettings(mod!.parseSettings({})), false);
+});
+
+test("界面语言：默认跟随浏览器，不合规时取默认值，发给网页", mod !== undefined && "language" in mod.DEFAULT_SETTINGS ? {} : { todo: "待实现 language" }, () => {
+  assert.equal(mod!.parseSettings({}).language, "system");
+  for (const language of ["system", "zh_CN", "en"]) {
+    assert.equal(mod!.parseSettings({ language }).language, language);
+    assert.equal(mod!.pageSettings(mod!.parseSettings({ language })).language, language);
+  }
+  for (const bad of ["zh", "EN", "ja", "", 1, null]) assert.equal(mod!.parseSettings({ language: bad }).language, "system", String(bad));
+  const text = JSON.stringify({ schema_version: 1, workspace_id: ID, settings: {} });
+  assert.equal(JSON.parse(mod!.withSettings(text, { language: "en" })).settings.language, "en");
+  assert.throws(() => mod!.withSettings(text, { language: "ja" }));
 });

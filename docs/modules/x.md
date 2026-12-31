@@ -74,7 +74,7 @@ GraphQL 列表通道的纯函数：
 | `quoted_post_id` | `quoted_status_result.result`（可能有包装），否则 `legacy.quoted_status_id_str` |
 | `retweeted_post_id` | `legacy.retweeted_status_result.result`（可能有包装） |
 | `media` | `legacy.extended_entities.media`（没有时用 `entities.media`）：`type`、`media_url_https`、`video_info.variants` 的全部码率（`url`、`content_type`、`bitrate`，m3u8 没有 bitrate） |
-| `translation` | X 自带的中文译文：帖子对象的 `grok_translated_post_with_availability`，见下文；没有时为 `null` |
+| `translation` | X 自带的译文：帖子对象的 `grok_translated_post_with_availability`，见下文；没有时为 `null` |
 | `article` | X 长文：帖子对象的 `article.article_results.result`，见 [article.ts](#articlets)；不是长文时为 `null`。同一条帖子在一个响应中出现几次时，用有全文的那处 |
 | 用户 `handle`、`name` | 先取 `core.screen_name` / `core.name`（新结构），再取 `legacy` 的 |
 | 用户 `followers_count`、`following_count` | `relationship_counts.followers`、`relationship_counts.following`（2026-12 的结构）；没有时用 `legacy.followers_count`、`legacy.friends_count` |
@@ -85,7 +85,7 @@ GraphQL 列表通道的纯函数：
 
 - 只在 `is_available === true` 时取 `data`。不看 `is_translatable`：实测它不能预测有没有译文。
 - `text` 取 `data.translation`，还原 `&amp;`、`&lt;`、`&gt;`，其他原样保留。不取 `preview_translation`：它只是长帖开头的节选。
-- `target` 由 `data.destination_language` 换算，不分大小写：`zh` → `zh-Hans`，`zh-hant` → `zh-Hant`；其他语言没有译文。
+- `target` 由 `data.destination_language` 换算，不分大小写：`zh` → `zh-Hans`，`zh-hant` → `zh-Hant`，`en` → `en`；其他语言不保存。
 - `source_lang` 取 `data.source_language`，须是语言代码，最多 35 字符。
 - 缺字段、类型不对、只有空白、还原后超过 50000 字符：`null`，帖子的其他字段照常。规则在 `checkPostTranslation`，`report_capture` 的接收方用同一个函数。
 - 同一条帖子在一个响应中出现几次时，哪一处带译文就用哪一处的。

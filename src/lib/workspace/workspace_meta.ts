@@ -43,8 +43,118 @@ export function workspaceJson(workspaceId: string): string {
   return JSON.stringify({ schema_version: SUPPORTED_SCHEMA_VERSION, workspace_id: workspaceId, settings: {} }, null, 2) + "\n";
 }
 
-/** 根目录 README.md 的模板（契约 §7）。 */
-export const README_TEMPLATE = `# XPie 工作空间
+/** 根目录 README.md 的模板（契约 §7）：先英文、后中文，两部分内容相同，改一处要改两处。 */
+export const README_TEMPLATE = `# XPie workspace
+
+This folder is managed by the XPie Chrome extension. **Please do not edit, move or delete the files in it**: when XPie finds that a file was changed outside XPie, it only tells you; it does not repair the file. You can read, back up or copy the whole folder with any tool at any time. The second half of this file says the same in Chinese.
+
+**Mind your privacy**: this folder holds other people's posts, your interaction history and your private notes. Do not share it. Later versions will also keep your followers and following.
+
+## Folder structure
+
+\`\`\`text
+README.md                          This file
+workspace.json                     Format version schema_version, workspace ID workspace_id, settings
+materials/x/{post_id}/             Saved posts
+  meta.json                        Original text, author, link, times, quoted post, media list (with the path of every media file); a post is fully saved only if this file exists
+  note.json                        Translation provided by X, tags, your note
+  article.md                       Articles only: title, author, link to the original and text (Markdown); images point to files in media/
+media/                             Original images, GIFs and videos of saved posts, by type and month saved
+  images/YYYY-MM/                  Images: YYYYMMDD_{handle}_{post_id}_{n}.jpg / .png / .webp
+  gifs/YYYY-MM/                    GIFs (silent looping MP4): YYYYMMDD_{handle}_{post_id}_{n}.mp4
+  videos/YYYY-MM/                  Videos: YYYYMMDD_{handle}_{post_id}_{n}.mp4
+contacts/{rest_id}.json            People you added tags or a note to
+interactions/YYYY-MM.jsonl         Your own likes, replies, reposts, quotes and bookmarks, by month (UTC)
+published/{account_id}/YYYY-MM.jsonl     Posts you published on X (not until a later version)
+social/{account_id}/               Followers and following (not until a later version)
+  snapshots/followers/{time}.jsonl Snapshots of your followers
+  snapshots/following/{time}.jsonl Snapshots of who you follow
+  events/YYYY-MM.jsonl             Changes (new follows, unfollows, renames and so on)
+  checks/YYYY-MM.jsonl             Records of rechecks
+  users.jsonl                      Latest profile of each user
+  state.json                       Current relationships and sync state
+\`\`\`
+
+{post_id} is the numeric ID of a post; {account_id} and {rest_id} are numeric IDs of X users. Times in file names are UTC, written as YYYY-MM-DDTHH-mm-ssZ. The time in a snapshot's name is when that sync started (to the second); snapshots started in the same second would share a name, so a number is added after the time, such as 2026-12-19T08-00-00Z_2.jsonl. The number only keeps the files apart and says nothing about their order; for the order, see started in the first line of each file.
+
+## Links and quoted posts
+
+- X replaces every web address in a post with a short link starting with https://t.co/. text in meta.json keeps them as they are; links maps each short link url to the real address expanded_url. Without links, the field is absent.
+- For a post that quotes someone else's, quoted is the quoted post: ID post_id, time posted_at, author author, text text, language lang, links links, and for an article its title article_title. If the quoted post could not be seen when saving (deleted, for example), this field is absent and there is only quoted_post_id.
+- quoted does not include the images and videos of the quoted post. To keep them, click "Save quoted post" on X.
+
+## Articles
+
+- The text of an article on X is saved as article.md, which any text editor or Markdown app can open. The cover and images are in \`media/\`; the text refers to them by relative path.
+- article in meta.json holds the article's id, title title, summary preview, and full_text. If full_text is false, only the summary was saved and there is no article.md: open the article on X and click "Save full article" to complete it.
+- XPie writes a few fixed words in article.md in Chinese: \`作者\` means author, \`原文\` means link to the original, \`发布时间\` means time posted, \`保存时间\` means time saved, \`长文\` (article) stands in for a missing title, \`视频\` means video, and \`这里的内容没有保存，请看原文\` means "the content here was not saved; see the original".
+- Embedded posts are kept only as links. Where you see \`这里的内容没有保存\`, read the original.
+
+## Threads
+
+A thread is a series of posts in which the author keeps replying to themselves. "Save thread" saves it as one item: {post_id} is the ID of the first post, the usual fields in meta.json are those of the first post, and tags and the note are about the whole thread.
+
+- thread in meta.json holds the second and later posts; it is absent when only a single post was saved. posts lists them in reply order. Each has its post ID post_id, time posted_at, text text, language lang and the ID of the post it quotes quoted_post_id, and may have links links, the quoted post quoted and an article title article_title (not the article's text). They all have the same author as the first post.
+- media of each post in posts lists the positions of its images, GIFs and videos in the top-level media, starting at 0. All media file names of a thread use the ID of the first post.
+- reply_prefix is the "@someone " that X adds at the start of text and does not show on the page; it is absent when there is none.
+- translation in note.json is the translation of the first post; thread_translations holds those of the others, keyed by post ID, and is absent when there are none.
+- complete is true when the whole thread was saved. false means it may be incomplete: open the first post on X, click "Show replies" at the end of the thread, then click "Complete thread"; the new posts are added at the end.
+
+## Media files
+
+- \`media/\` holds the original media of saved posts. **To edit a file, copy it somewhere else first; do not edit it here**: XPie reports edits made here as outside changes.
+- File names: YYYYMMDD is the date saved (UTC), {handle} is the author's handle at that time (left out if it has characters other than letters, digits and underscores), {n} is its position in the post (starting at 1). The path of every media file is in the meta.json of its post.
+- To post a media file on X: open the saved post in the XPie side panel and click "Copy path" next to the media. On X, click to upload, go to this folder in the window that opens, paste the path into the "File name" box and press Enter. The file is now selected.
+- The post ID in a file name opens the original post: https://x.com/i/status/<post ID> (for example, 20261220_example_1870000000000000001_1.jpg comes from https://x.com/i/status/1870000000000000001).
+- \`gifs/\` holds mp4 files: a GIF on X is really a silent looping mp4, and keeping it as it is gives the best quality and the smallest size. If you need a .gif, convert it with another tool.
+- Videos are not downloaded by default. After saving a post, click "Download video" next to it on X, or turn on "Download videos automatically when saving" in XPie's settings.
+
+## People
+
+contacts/{rest_id}.json holds the tags tags and the note note you wrote about a user. It is created when you first add a tag or a note. handle and name are the user's handle and name at the last save; created_at and updated_at are when the file was created and last changed. The file stays after you clear all tags and the note.
+
+## Interaction history
+
+Each line of interactions/YYYY-MM.jsonl is one action of your own. Only actions X confirmed are recorded:
+
+- type: like, unlike, reply, quote, repost, unrepost, bookmark, unbookmark. Undoing something does not delete the earlier record; it adds another one.
+- post_id is the post you interacted with; created_post_id is your own post created by a reply, quote or repost.
+- user_id and handle are the other person; my_handle is the account you were signed in with.
+- text is what you wrote in a reply or quote; post_excerpt is the start of the original post (the title if it is an article), at most 200 characters.
+- direction is always out for now (started by you), and source is always intercept for now; at is the time. Unknown values are null.
+
+To stop recording, turn off "Record my interactions" in XPie's settings. Existing records are not deleted.
+
+## Settings in workspace.json
+
+Every item in settings may be absent; the default then applies. Change them on XPie's settings page, not in the file.
+
+- auto_download_video: download videos automatically when saving a post, true or false (default).
+- video_quality: quality of downloaded videos, highest (default, the highest bitrate) or balanced (the highest bitrate not above 2500000, or the lowest if there is none).
+- gif_auto_limit_mb: size limit for downloading GIFs automatically when saving a post, a whole number from 1 to 100, in MB, 10 by default.
+- show_save_button: whether to show buttons such as "Save post" and "Download video" on X, true (default) or false.
+- show_marks: whether to show marks on X for posts that are saved, are translated, have a note, are articles with only the summary saved, or are threads saved fully or partly, true (default) or false.
+- record_interactions: whether to record your own likes, replies, reposts, quotes and bookmarks, true (default) or false.
+- theme: appearance of the XPie side panel, system (default, follows your system), light or dark.
+- language: language of XPie, system (default, follows the browser: Simplified Chinese if it is in Chinese, English otherwise), zh_CN or en. It does not affect what is in this folder.
+
+## Files left by an interrupted write
+
+\`*.crswap\` files and 0-byte files are left behind when writing is interrupted. They are not data:
+
+- \`.crswap\` files are temporary files of the browser. You can delete them.
+- XPie downloads 0-byte media files again.
+
+## File formats
+
+- All text files are UTF-8 without BOM, with LF line endings.
+- \`.jsonl\` files have one JSON record per line and are only appended to. Except in snapshots, every record has a unique record_id; use it to remove duplicates when reading.
+- The first line of a snapshot is the start record (\`_meta\`), then one user per line (\`id\`, \`handle\`), and the last line is the end record (\`_meta_end\`). A snapshot without an end record is incomplete.
+- \`.json\` files are replaced as a whole. meta.json, note.json and the files about people are JSON indented by two spaces.
+- A folder of a saved post with note.json but no meta.json is an interrupted save, not a complete item.
+- All times are ISO 8601 in UTC.
+
+# XPie 工作空间
 
 这个文件夹由 XPie（X派）Chrome 扩展管理。**请不要修改、移动或删除其中的文件**：扩展发现文件被外部改动时只会提示，不会自动修复。可以随时用任何工具读取、备份或复制整个文件夹。
 
@@ -57,7 +167,7 @@ README.md                          本说明
 workspace.json                     格式版本 schema_version、工作空间 ID workspace_id、设置
 materials/x/{post_id}/             保存的帖子（素材）
   meta.json                        原文、作者、链接、时间、被引用的帖子、媒体清单（含每个媒体文件的路径）；它存在才表示保存完整
-  note.json                        X 给出的中文译文、标签、个人备注
+  note.json                        X 给出的译文、标签、个人备注
   article.md                       只有长文才有：标题、作者、原文链接与正文（Markdown）；图片指向 media/ 中的文件
 media/                             素材的图片、GIF、视频原件，按类型与保存月份存放
   images/YYYY-MM/                  图片：YYYYMMDD_{handle}_{post_id}_{序号}.jpg / .png / .webp
@@ -135,6 +245,7 @@ settings 中的每一项都可以没有，没有时按默认值。在 XPie 的�
 - show_marks：X 页面上是否显示已存、有译文、有备注、长文只存了摘要、整串有没有存齐的标记，true（默认）或 false。
 - record_interactions：是否记录你自己的点赞、回复、转发、引用和书签，true（默认）或 false。
 - theme：XPie 边栏的外观，system（默认，跟随系统）、light 或 dark。
+- language：XPie 的界面语言，system（默认，跟随浏览器：中文用简体中文，其他用英文）、zh_CN 或 en。不影响这个文件夹里的内容。
 
 ## 写入中断留下的文件
 

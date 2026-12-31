@@ -48,8 +48,10 @@ export type MaterialEntry = {
   thread: { complete: boolean; posts: IndexedThreadPost[] } | null;
   /** 媒体是否齐全（契约 §4：“素材已保存”与“媒体是否齐全”分开判断）：视频按需下载，不计入。 */
   media_complete: boolean;
-  /** note.json 存在却无法识别、长文的 article.md 不在时的说明（素材仍列出）。 */
+  /** note.json 存在却无法识别、长文的 article.md 不在时的说明（素材仍列出）。技术细节，只有中文；界面显示的由 material_list.ts 的 problemText 生成。 */
   problem: string | null;
+  /** note.json 存在却无法识别时才有：具体原因。 */
+  note_error?: string;
 };
 
 export type ScanResult = {
@@ -108,6 +110,7 @@ export async function scanMaterial(root: WsDirHandle, postId: string): Promise<S
   let noteBody = "";
   let translations: Record<string, Translation> = {};
   let problem: string | null = null;
+  let noteError: string | null = null;
   if (noteText !== null) {
     try {
       const note = parseNote(noteText);
@@ -116,7 +119,8 @@ export async function scanMaterial(root: WsDirHandle, postId: string): Promise<S
       tags = note.tags;
       noteBody = note.note;
     } catch (error) {
-      problem = `note.json 无法识别：${String(error)}`;
+      noteError = String(error);
+      problem = `note.json 无法识别：${noteError}`;
     }
   }
   let article: MaterialEntry["article"] = null;
@@ -173,6 +177,7 @@ export async function scanMaterial(root: WsDirHandle, postId: string): Promise<S
             },
       media_complete: media.every((m) => m.exists || m.type === "video"),
       problem,
+      ...(noteError === null ? {} : { note_error: noteError }),
     },
   };
 }

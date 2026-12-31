@@ -4,7 +4,7 @@
 import { sortMaterials, type MaterialEntry, type ScannedMaterial } from "./material_scan.ts";
 
 /** 索引的格式版本：条目的字段变化时加一，旧的索引会重建。 */
-export const INDEX_FORMAT = 5;
+export const INDEX_FORMAT = 6;
 
 /** 索引中除素材以外的部分。没有它，或 format 不是现在的版本：当作没有索引。 */
 export type IndexHead = {

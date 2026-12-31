@@ -85,6 +85,7 @@ x.com 上的“存素材”与下载按钮（开发构建中另有调试快照�
   - 次序：旧文件夹标为过期、去掉 `workspace_folder` → 清记录 → 写 `current_workspace` → 中止旧文件夹的下载 → 切换 → 记下新的 `workspace_folder`。写成 `current_workspace` 才算切换成功；之后读设置缓存、记 `workspace_folder` 出错都不算失败。
   - 没有切换成功时，原来的文件夹去掉过期标记，照常存素材、更新索引、记录修改时间，下载不中断；索引已清掉的在后台重建。已清掉的修改时间记录不恢复：在那之前写的文件，扩展再写一次之后才能重新发现外部改动。下次选择这个 ID 的任何一个文件夹都会重新清一次记录。
 - 初始化写的文件都记录修改时间，之后被外部改动会列出。
+- `README.md` 的模板（`README_TEMPLATE`）先英文、后中文，内容相同，不随界面语言变化；改一处要改两处，`tests/acceptance/english_ui.test.ts` 核对两部分的文件名与字段名。
 - 更新 `README.md`（契约 §7）：拿到写入锁后，有修改时间记录、文件与记录一致、内容不是现在的模板时才更新。没有记录时（扩展开始做这份记录之前建的工作空间、换过电脑，或浏览器数据被清空）分不清是不是用户改过，保留原样。
 
 ## 3d. 多个窗口共用的当前工作空间
@@ -123,6 +124,6 @@ x.com 上的“存素材”与下载按钮（开发构建中另有调试快照�
 
 - `updateSettings(patch)`：在串行队列中执行，只有持锁的管理页能改；写入前重新读 `workspace.json`，在最新内容上只改给出的字段，不认识的字段原样保留。文件无法识别、值不合规、没有持锁时不写，返回原因。写完更新修改时间记录，不会被当成外部改动。
 - 每次 `resume()` 都从 `workspace.json` 重新读设置，所以在外部改的设置在边栏获得焦点后生效。
-- 缓存：`current_settings` 存 `{workspace_id, settings}`，供 Service Worker 回答 `query_settings`；切换工作空间、设置变化时更新。
-- 已生效的：`auto_download_video`、`video_quality`、`gif_auto_limit_mb`（[materials.md](materials.md) §4）。`record_interactions`（[users.md](users.md) §3）。`theme` 用于边栏；显示开关由内容脚本经 `query_settings` 取用（[messaging.md](messaging.md) §4c）。
+- 缓存：`current_settings` 存 `{workspace_id, settings}`，供 Service Worker 回答 `query_settings`，并决定拒绝原因与图标提示的语言；切换工作空间、设置变化时更新，更新后请 Service Worker 重写图标提示。
+- 已生效的：`auto_download_video`、`video_quality`、`gif_auto_limit_mb`（[materials.md](materials.md) §4）。`record_interactions`（[users.md](users.md) §3）。`theme` 用于边栏；`language` 用于全部界面（[README](README.md#界面语言)）；显示开关与 `language` 由内容脚本经 `query_settings` 取用（[messaging.md](messaging.md) §4c）。
 - 界面：`ui/setting_controls.ts`。没有持锁时不能改。以前的 `translation_target`、`show_translate_button` 当作不认识的字段。

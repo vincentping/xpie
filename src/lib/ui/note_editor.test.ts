@@ -7,8 +7,7 @@ import { memoryStampStore } from "../workspace/file_stamps.ts";
 import { executeUpdateNote, type EditOutcome, type EditResult } from "../workspace/material_edit.ts";
 import { createDraftRestorer, draftSlot, writingStopped, type DraftKind, type DraftStorage } from "./note_draft.ts";
 import { createNoteEditor } from "./note_editor.ts";
-
-(globalThis as { chrome?: unknown }).chrome ??= { i18n: { getMessage: (key: string) => key, getUILanguage: () => "zh-CN" } };
+import { t } from "./text.ts";
 
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 5));
 
@@ -77,7 +76,7 @@ for (const kind of ["material", "user"] as const) {
   test(`写入停着、有草稿（${kind}）：写明有草稿，不显示内容，不改草稿；恢复写入后说明消失，草稿写进文件`, async () => {
     const e = await opened(kind, "草稿的内容");
     assert.equal(e.render(), true);
-    assert.ok(e.text().includes("notePending"));
+    assert.ok(e.text().includes(t("notePending")));
     assert.ok(!e.text().includes("草稿的内容"));
     assert.equal(e.box.value, "文件里的");
     assert.deepEqual([...e.map], e.before);
@@ -107,7 +106,7 @@ for (const kind of ["material", "user"] as const) {
     assert.equal(e.render(), false);
     await settle();
     assert.equal(e.hint(), false);
-    assert.ok(e.text().includes("loadFile"));
+    assert.ok(e.text().includes(t("loadFile")));
     assert.equal(e.saved(), "文件里的");
     assert.equal(e.map.size, 1);
   });

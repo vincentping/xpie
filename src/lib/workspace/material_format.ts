@@ -2,13 +2,14 @@
 // 两个文件的内容只由本模块生成；写入代码只负责把 formatMaterialJson 的结果写进文件。
 // 参数不合规时抛出，不生成不合规的内容。纯函数，不碰文件系统。长文的 article.md 见 article_markdown.ts。
 
+import { colon, t, technical } from "../i18n/index.ts";
 import type { XArticle } from "../x/article.ts";
 
 export const MEDIA_STATUSES = ["pending", "downloaded", "on_demand", "failed"] as const;
 export type MediaStatus = (typeof MEDIA_STATUSES)[number];
 export type MaterialMediaType = "photo" | "video" | "animated_gif";
 
-export const TRANSLATION_TARGETS = ["zh-Hans", "zh-Hant"] as const;
+export const TRANSLATION_TARGETS = ["zh-Hans", "zh-Hant", "en"] as const;
 export type TranslationTarget = (typeof TRANSLATION_TARGETS)[number];
 /** 译文只来自 X。扩展自己只写这个值；读取时接受任何合规的标识（契约 §8，以后的版本可能写别的）。 */
 export const TRANSLATION_ENGINE = "x_grok";
@@ -215,6 +216,15 @@ export function withLinksAndQuoted(meta: Meta, post: MaterialPostInput): Meta {
   };
 }
 
+export const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** 帖子的数据不全或不合规，不能保存；cause 是具体原因。 */
+export class UnsavableError extends Error {
+  constructor(cause: unknown) {
+    super(t("postInvalid", colon(technical(errorText(cause)))), { cause });
+  }
+}
+
 function must(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
@@ -303,12 +313,12 @@ export function buildMedia(item: MaterialMediaInput, index: number, savedAt: str
   };
 }
 
-/** 生成 meta.json 的内容（契约 §4.1）。不合规时抛出，消息以“不能保存：”开头，可直接显示给用户。 */
+/** 生成 meta.json 的内容（契约 §4.1）。不合规时抛出 UnsavableError，消息可直接显示给用户。 */
 export function buildMeta(post: MaterialPostInput, savedAt: string): Meta {
   try {
     return buildMetaUnchecked(post, savedAt);
   } catch (error) {
-    throw new Error(`不能保存：${error instanceof Error ? error.message : String(error)}`);
+    throw new UnsavableError(error);
   }
 }
 
@@ -394,14 +404,14 @@ export type NotePatch = { tags?: string[]; note?: string };
 export function checkNotePatch(patch: NotePatch): NotePatch {
   const out: NotePatch = {};
   if (patch.tags !== undefined) {
-    must(Array.isArray(patch.tags) && patch.tags.every((t) => typeof t === "string"), "标签格式不对");
-    must(patch.tags.length <= MAX_TAGS, `标签最多 ${MAX_TAGS} 个`);
-    for (const tag of patch.tags) must(tag !== "" && tag === tag.trim() && tag.length <= MAX_TAG_CHARS, `每个标签应为 1–${MAX_TAG_CHARS} 个字符，首尾没有空白`);
-    must(new Set(patch.tags).size === patch.tags.length, "标签不能重复");
+    must(Array.isArray(patch.tags) && patch.tags.every((tag) => typeof tag === "string"), technical("标签格式不对"));
+    must(patch.tags.length <= MAX_TAGS, t("tagsTooMany", MAX_TAGS));
+    for (const tag of patch.tags) must(tag !== "" && tag === tag.trim() && tag.length <= MAX_TAG_CHARS, t("tagInvalid", MAX_TAG_CHARS));
+    must(new Set(patch.tags).size === patch.tags.length, t("tagsRepeated"));
     out.tags = [...patch.tags];
   }
   if (patch.note !== undefined) {
-    must(typeof patch.note === "string" && patch.note.length <= MAX_NOTE_CHARS, `备注最多 ${MAX_NOTE_CHARS} 个字符`);
+    must(typeof patch.note === "string" && patch.note.length <= MAX_NOTE_CHARS, t("noteTooLong", MAX_NOTE_CHARS));
     out.note = patch.note;
   }
   return out;

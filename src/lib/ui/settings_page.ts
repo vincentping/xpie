@@ -51,16 +51,22 @@ export function mountSettingsPage(
     }),
   );
 
+  /** 上一次重建的结果。 */
+  let rebuiltText: (() => string) | null = null;
   byId(doc, "set-choose").addEventListener("click", options.chooseFolder);
   byId(doc, "set-restore").addEventListener("click", () => run(() => host.restorePermission()));
   byId(doc, "set-rebuild").addEventListener("click", () =>
     run(async () => {
+      rebuiltText = null;
       showText(byId(doc, "set-rebuilt"), "");
       // 没有重建成（文件夹不见了等）：原因在横条上。
       const rebuilt = await host.rebuildIndex();
       const index = host.state.materials.index;
-      if (!rebuilt || index === null) return showText(byId(doc, "set-rebuilt"), "");
-      showText(byId(doc, "set-rebuilt"), index.errors.length === 0 ? t("rebuilt", index.materials.length) : t("rebuiltErrors", index.materials.length, index.errors.length));
+      if (rebuilt && index !== null) {
+        const [total, errors] = [index.materials.length, index.errors.length];
+        rebuiltText = () => (errors === 0 ? t("rebuilt", total) : t("rebuiltErrors", total, errors));
+      }
+      showText(byId(doc, "set-rebuilt"), rebuiltText?.() ?? "");
     }),
   );
   byId(doc, "set-foreign-all").addEventListener("click", () =>
@@ -71,9 +77,6 @@ export function mountSettingsPage(
     }),
   );
   byId(doc, "about-version").textContent = options.version;
-
-  /** “已重建”那一行现在显示的是进度。 */
-  let showingProgress = false;
 
   // —— 诊断信息：查看的与导出的是同一种报告，导出时重新生成 ——
   const details = byId<HTMLDetailsElement>(doc, "diag-details");
@@ -104,9 +107,8 @@ export function mountSettingsPage(
       byId(doc, "set-restore").hidden = granted || state.workspace === null;
       byId<HTMLButtonElement>(doc, "set-rebuild").disabled = !granted || state.lock !== "held" || state.materials.rebuilding !== null;
       const { rebuilding } = state.materials;
-      if (rebuilding !== null) showText(byId(doc, "set-rebuilt"), t("rebuilding", rebuilding.done, rebuilding.total));
-      else if (showingProgress) showText(byId(doc, "set-rebuilt"), "");
-      showingProgress = rebuilding !== null;
+      const line = rebuilding !== null ? t("rebuilding", rebuilding.done, rebuilding.total) : (rebuiltText?.() ?? "");
+      if (byId(doc, "set-rebuilt").textContent !== line) showText(byId(doc, "set-rebuilt"), line);
       byId(doc, "set-changes-section").hidden = state.changes.length === 0;
       renderChanges({ changes: state.changes, writable: state.lock === "held" && granted && state.paused === null });
       byId(doc, "set-foreign-section").hidden = state.foreign.length === 0;

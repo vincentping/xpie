@@ -11,6 +11,7 @@
 // - lib/store/post_cache.ts
 //     addClickedTranslation(store, { post_id, text, target }, now: number): Promise<void>
 
+import { TRANSLATION_TARGETS } from "../../src/lib/workspace/material_format.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -52,6 +53,11 @@ test("只认这一个请求：主机、路径、方法都要相符", options, ()
 test("帖子 ID 与目标语言取自请求体，译文取自响应；实体按正文的规则还原", options, () => {
   assert.deepEqual(api.parseClickedTranslation(request(), response("甲 &amp; 乙\n第二行")), { post_id: ID, text: "甲 & 乙\n第二行", target: "zh-Hans" });
   for (const dst_lang of ["zh-Hant", "zh-hant"]) assert.equal(api.parseClickedTranslation(request({ dst_lang }), response())?.target, "zh-Hant");
+});
+
+const english = "todo" in options || !(TRANSLATION_TARGETS as readonly string[]).includes("en") ? { todo: "待保存英文译文" } : {};
+test("点 X 的翻译按钮得到的英文译文同样保存", english, () => {
+  assert.deepEqual(api.parseClickedTranslation(request({ dst_lang: "en" }), response("Shipping")), { post_id: ID, text: "Shipping", target: "en" });
 });
 
 test("任何一项缺失或不合规就丢弃，不猜", options, () => {

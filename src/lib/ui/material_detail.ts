@@ -1,6 +1,7 @@
 // 素材详情：原文与译文、长文的正文、媒体、出处、标签与备注、删除。
 // 打开一条时生成一次；之后素材变化只更新变化的部分，不打断正在播放的视频与正在输入的内容。
 
+import { errorDetail, language } from "../i18n/index.ts";
 import type { EditResult } from "../workspace/material_edit.ts";
 import type { QuotedMeta } from "../workspace/material_format.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
@@ -9,13 +10,13 @@ import { parseArticleMarkdown } from "../workspace/article_markdown.ts";
 import { renderArticleBlocks } from "./article_view.ts";
 import { askUser } from "./dialog.ts";
 import { button, createListRenderer, el, showText } from "./dom.ts";
-import { authorName, formatTime, ownText, postUrl, sourceLine, threadLabel, typeLabel } from "./material_list.ts";
+import { authorName, formatTime, ownText, postUrl, problemText, sourceLine, threadLabel, typeLabel } from "./material_list.ts";
 import { bindMedia, type BoundMedia, type MediaElement } from "./media_urls.ts";
 import { isWindows, pathForCopy } from "./copy_path.ts";
 import { draftSlot, writingStopped } from "./note_draft.ts";
 import { createNoteEditor } from "./note_editor.ts";
 import { renderQuoted } from "./quoted_view.ts";
-import { t } from "./text.ts";
+import { live, reasonText, t } from "./text.ts";
 import { renderTexts, renderThreadPost, type PostTexts } from "./thread_view.ts";
 
 export type DetailOptions = {
@@ -51,14 +52,19 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
 
   // —— 复制：成功后按钮上短暂显示“已复制” ——
   const copyButton = (label: string, text: () => string, control?: string): HTMLButtonElement => {
+    let copied = false;
     const node: HTMLButtonElement = button(
       doc,
-      label,
+      () => t(copied ? "copied" : label),
       () =>
         run(async () => {
           await win.navigator.clipboard.writeText(text());
-          node.textContent = t("copied");
-          win.setTimeout(() => (node.textContent = label), 1500);
+          const show = (now: boolean): void => {
+            copied = now;
+            node.textContent = t(copied ? "copied" : label);
+          };
+          show(true);
+          win.setTimeout(() => show(false), 1500);
         }),
       { control },
     );
@@ -66,15 +72,15 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   };
 
   const copyPathButton = (path: string, control?: string): HTMLButtonElement =>
-    copyButton(t("copyPath"), () => pathForCopy(path, isWindows(win.navigator as Navigator & { userAgentData?: { platform?: string } })), control);
+    copyButton("copyPath", () => pathForCopy(path, isWindows(win.navigator as Navigator & { userAgentData?: { platform?: string } })), control);
 
   // —— 顶部与出处 ——
   const bar = el(doc, "div", "detail-bar");
   // 窄布局中详情盖住列表，是“返回”；宽布局中列表就在旁边，是“关闭详情”。
-  const backButton = button(doc, t("back"), options.onBack, { control: "detail_back" });
+  const backButton = button(doc, "", options.onBack, { control: "detail_back" });
   const wide = win.matchMedia("(min-width: 900px)");
   const labelBack = (): void => {
-    backButton.textContent = wide.matches ? t("closeDetail") : t("back");
+    live(backButton, () => (backButton.textContent = wide.matches ? t("closeDetail") : t("back")));
   };
   labelBack();
   wide.addEventListener("change", labelBack);
@@ -82,19 +88,22 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   const goneLine = el(doc, "p", "error");
   goneLine.hidden = true;
   const who = el(doc, "div", "detail-who");
-  const authorButton = button(doc, authorName(first.author), () => options.onAuthor(entry.author));
+  const authorButton = button(doc, "", () => options.onAuthor(entry.author));
+  live(authorButton, () => {
+    authorButton.textContent = authorName(first.author);
+    authorButton.title = t("viewUser");
+  });
   authorButton.className = "link author";
-  authorButton.title = t("viewUser");
   authorButton.setAttribute("data-xpie-control", "view_author");
   who.append(authorButton);
   if (first.author.handle !== null && first.author.name !== null) who.append(el(doc, "span", "hint", `@${first.author.handle}`));
-  const times = el(doc, "p", "hint", t("detailTimes", formatTime(first.posted_at), formatTime(first.saved_at)));
-  const link = el(doc, "a", "", t("openPost")) as HTMLAnchorElement;
+  const times = el(doc, "p", "hint", () => t("detailTimes", formatTime(first.posted_at), formatTime(first.saved_at)));
+  const link = el(doc, "a", "", () => t("openPost")) as HTMLAnchorElement;
   link.href = postUrl(first);
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   const source = el(doc, "div", "buttons source");
-  source.append(link, copyButton(t("copySource"), () => sourceLine(entry), "copy_source"));
+  source.append(link, copyButton("copySource", () => sourceLine(entry), "copy_source"));
 
   // —— 原文与译文 ——
   const texts = el(doc, "div", "detail-texts");
@@ -109,6 +118,14 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   const mediaError = el(doc, "p", "error");
   mediaError.setAttribute("role", "alert");
   mediaError.hidden = true;
+  /** 显示没有做成的原因；换语言后跟着变。 */
+  const failed = (line: HTMLElement, key: string, result: Extract<EditResult, { ok: false }>): void => {
+    const reason = reasonText(result);
+    live(line, () => {
+      // 已经清掉的不再写回来。
+      if (!line.hidden || line.textContent === "") showText(line, t(key, reason()));
+    });
+  };
   /** full：显示媒体与路径；inline：在长文的正文里，不带路径；path：已经在正文里显示，只留路径。 */
   type MediaMode = "full" | "inline" | "path";
   type Shown = { key: string; node: HTMLElement; bound: BoundMedia | null; refresh(): void };
@@ -122,7 +139,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
       refreshMedia();
       try {
         const result = await host.downloadMaterial(id);
-        if (!result.ok) showText(mediaError, t("downloadRefused", result.reason));
+        if (!result.ok) failed(mediaError, "downloadRefused", result);
       } finally {
         requesting = false;
         refreshMedia();
@@ -248,7 +265,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   function refreshArticle(): void {
     const { article } = entry;
     articleBox.hidden = article === null;
-    const key = JSON.stringify(article);
+    const key = language() + JSON.stringify(article);
     if (key === articleKey) return;
     articleKey = key;
     releaseSlots(slots);
@@ -286,7 +303,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
         if (slot.box.childElementCount === 0) slot.box.append(el(doc, "p", "hint", t("mediaUnreadable")));
         continue;
       }
-      const key = `${index}|${media.type}|${media.exists}`;
+      const key = `${language()}|${index}|${media.type}|${media.exists}`;
       if (slot.shown?.key !== key) {
         slot.shown?.bound?.hide();
         slot.shown = { ...mediaItem(index, mode), key };
@@ -299,7 +316,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   // —— 整串的其余各条 ——
   const threadBox = el(doc, "div", "detail-thread");
   const threadTitle = el(doc, "h2", "");
-  const threadHint = el(doc, "p", "hint", t("threadPartialHint"));
+  const threadHint = el(doc, "p", "hint", () => t("threadPartialHint"));
   const threadList = el(doc, "div", "");
   threadBox.append(threadTitle, threadHint, threadList);
   type ThreadPart = { key: string; node: HTMLElement; slots: Slot[] };
@@ -311,7 +328,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
     threadHint.hidden = thread?.complete !== false;
     const old = threadParts;
     threadParts = (thread?.posts ?? []).map((post, i) => {
-      const key = JSON.stringify(post);
+      const key = language() + JSON.stringify(post);
       if (old[i]?.key === key) return old[i];
       const { node, media } = renderThreadPost(doc, post, i + 2);
       return { key, node, slots: media.map((box, k) => ({ file: entry.media[post.media[k]!]?.file ?? "", box, shown: null })) };
@@ -342,7 +359,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
     const modes = own.map((i): MediaMode => (inline.has(entry.media[i]!.file) ? "path" : "full"));
     const keys = own.map((i, k) => {
       const m = entry.media[i]!;
-      return modes[k] === "path" ? `path|${m.file}` : `${m.type}|${m.file}|${m.exists}`;
+      return `${language()}|${modes[k] === "path" ? `path|${m.file}` : `${m.type}|${m.file}|${m.exists}`}`;
     });
     if (keys.length !== shown.length || keys.some((key, i) => key !== shown[i]!.key)) {
       const old = shown;
@@ -386,7 +403,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   deleteError.hidden = true;
   const deleteButton = button(
     doc,
-    t("deleteMaterial"),
+    () => t("deleteMaterial"),
     () =>
       run(async () => {
         const files = entry.media.filter((m) => m.exists).length;
@@ -397,12 +414,12 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
         // 正在播放的视频占着文件，先放开。
         releaseMedia();
         refreshState();
-        const result = await host.deleteMaterial(id).catch((error: unknown): EditResult => ({ ok: false, code: "error", reason: String(error) }));
+        const result = await host.deleteMaterial(id).catch((error: unknown): EditResult => ({ ok: false, code: "error", reason: errorDetail(error) }));
         deleting = false;
         if (result.ok) editor.discardDraft();
         if (closed) return;
         if (result.ok) return options.onDeleted();
-        showText(deleteError, t("notDeleted", result.reason));
+        failed(deleteError, "notDeleted", result);
         refreshState();
         refreshMedia();
         editor.resume();
@@ -415,7 +432,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   function refreshState(): void {
     const can = editable();
     deleteButton.disabled = !can;
-    showText(problem, entry.problem ?? "");
+    showText(problem, problemText(entry));
     showText(goneLine, gone ? t("materialGone") : "");
     editor.refresh();
   }

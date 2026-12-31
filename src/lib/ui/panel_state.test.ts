@@ -65,13 +65,11 @@ test("搁置的任务显示正文开头与作者；重试时更新素材的两�
 });
 
 test("界面用到的文案都在 messages.json 中，没有多余的", () => {
-  const used = new Set(["extName", "extDescription", "actionTitle"]);
-  // 工具栏图标的提示由 Service Worker 显示。
-  for (const m of readFileSync(join(ROOT, "src", "entries", "background.ts"), "utf8").matchAll(/"(remind\w+)"/g)) used.add(m[1]!);
+  const used = new Set(["extName", "extDescription"]);
   for (const m of html.matchAll(/data-i18n(?:-title)?="(\w+)"/g)) used.add(m[1]!);
-  const sources = readdirSync(import.meta.dirname).filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"));
-  const files = [...sources.map((name) => join(import.meta.dirname, name)), join(ROOT, "src", "entries", "manager.ts")];
-  const code = files.map((file) => readFileSync(file, "utf8")).join("\n");
+  const src = join(ROOT, "src");
+  const sources = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"));
+  const code = sources.map((name) => readFileSync(join(src, name), "utf8")).join("\n");
   for (const m of code.matchAll(/\bt\(\s*"(\w+)"/g)) used.add(m[1]!);
   // 键不是直接写在 t("…") 里的：按字符串找。
   for (const key of Object.keys(messages)) if (code.includes(`"${key}"`)) used.add(key);

@@ -13,7 +13,7 @@ import { basename, join, resolve } from "node:path";
 
 export const MEDIA_TYPES = ["photo", "video", "animated_gif"] as const;
 export const MEDIA_STATUSES = ["pending", "downloaded", "on_demand", "failed"] as const;
-export const TRANSLATION_TARGETS = ["zh-Hans", "zh-Hant"] as const;
+export const TRANSLATION_TARGETS = ["zh-Hans", "zh-Hant", "en"] as const;
 export const TRANSLATION_ENGINES = ["x_grok"] as const;
 export const MATERIAL_SOURCES = ["intercept"] as const;
 /** X 的多图轮播可以超过 4 张（见过 7 张）；20 是安全上限，不是 X 的规则。 */

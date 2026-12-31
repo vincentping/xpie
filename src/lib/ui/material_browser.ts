@@ -1,13 +1,14 @@
 // 素材页的列表与媒体墙：搜索、筛选、虚拟滚动。
 // 只生成可见范围附近的条目，离开的回收；索引变化时只换掉变化的那几条。
 
+import { language } from "../i18n/index.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
 import type { MaterialIndex } from "../workspace/material_index.ts";
 import { byId, createListRenderer, el, showText } from "./dom.ts";
 import { renderCard, renderCell, typeLabel, type Rendered } from "./material_list.ts";
 import { queryMaterials, tagCounts, type MaterialQuery } from "./material_query.ts";
 import type { ThumbLoader } from "./media_urls.ts";
-import { t } from "./text.ts";
+import { live, t } from "./text.ts";
 import { offsetOf, windowOf } from "./virtual_window.ts";
 
 /** 可见范围上下各多生成多高（像素）；最多生成多少行。 */
@@ -30,9 +31,11 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
   const tagBox = byId(doc, "mat-tags");
   const viewButtons = { list: byId(doc, "mat-view-list"), wall: byId(doc, "mat-view-wall") };
   const mediaButtons = Array.from(doc.querySelectorAll<HTMLElement>("[data-xpie-media-filter]"));
-  search.placeholder = t("searchPlaceholder");
+  live(search, () => (search.placeholder = t("searchPlaceholder")));
 
   let index: MaterialIndex | null = null;
+  /** 列表与标签的顺序是按哪种语言生成的。 */
+  let shownIn = language();
   let query: MaterialQuery = EMPTY;
   let view: "list" | "wall" = "list";
   let counts: ReturnType<typeof tagCounts> = [];
@@ -261,7 +264,7 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
   });
   for (const button of mediaButtons) {
     const type = button.dataset.xpieMediaFilter as NonNullable<MaterialQuery["media"]>;
-    button.textContent = typeLabel(type);
+    live(button, () => (button.textContent = typeLabel(type)));
     button.addEventListener("click", () => setQuery({ media: query.media === type ? null : type }));
   }
   const setView = (next: "list" | "wall"): void => {
@@ -291,9 +294,11 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
   };
 
   return {
-    /** 索引换了才重新筛选。 */
+    /** 索引或语言换了才重新筛选。 */
     setIndex(next: MaterialIndex | null): void {
-      if (next === index) return;
+      if (next === index && shownIn === language()) return;
+      if (shownIn !== language()) dropAll();
+      shownIn = language();
       index = next;
       counts = next === null ? [] : tagCounts(next.materials);
       refresh(false);

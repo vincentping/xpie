@@ -1,12 +1,13 @@
 // 解析回归测试：帖子上 X 自带的中文译文。
 // 期望值由本文件从 fixture 的原始结构独立提取，不取自被测代码的输出。XPost 还没有 translation 字段时显示为 TODO。
 //
-// 接口：XPost.translation: { text: string; target: "zh-Hans" | "zh-Hant"; source_lang: string } | null
+// 接口：XPost.translation: { text: string; target: "zh-Hans" | "zh-Hant" | "en"; source_lang: string } | null
 // - 取自帖子对象的 grok_translated_post_with_availability；is_available 为 true 才有。
 // - 目标语言 zh → zh-Hans，zh-hant → zh-Hant（不分大小写）；其他语言为 null。
 // - text 取 translation（全文），不取 preview_translation（节选）；&amp; 等实体按正文的规则还原。
 // - 字段缺失、类型不对、空白、超过 50000 字符时为 null，不影响帖子的其他字段。
 
+import { TRANSLATION_TARGETS } from "../../src/lib/workspace/material_format.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -59,8 +60,27 @@ for (const [operation, path, code, target] of [
   });
 }
 
-test("译文的目标语言不是中文：为 null", options, () => {
-  const found = posts("ListLatestTweetsTimeline", read(ENGLISH));
+const english = implemented && (TRANSLATION_TARGETS as readonly string[]).includes("en") ? {} : { todo: "待保存英文译文" };
+test("X 给出的英文译文同样保存", english, () => {
+  const body = read(ENGLISH);
+  const expected = new Map<string, Translation | null>();
+  visitPosts(JSON.parse(body), (o) => {
+    const g = o.grok_translated_post_with_availability;
+    if (g?.is_available === true) assert.equal(g.data.destination_language, "en");
+    expected.set(o.rest_id, g?.is_available === true ? { text: g.data.translation, target: "en", source_lang: g.data.source_language } : null);
+  });
+  const found = posts("ListLatestTweetsTimeline", body);
+  assert.ok(found.some((p) => p.translation !== null));
+  for (const p of found) assert.deepEqual(p.translation, expected.get(p.id), p.id);
+});
+
+test("译文的目标语言不是中文或英文：为 null", options, () => {
+  const json = JSON.parse(read(ENGLISH));
+  visitPosts(json, (o) => {
+    const g = o.grok_translated_post_with_availability;
+    if (g?.is_available === true) g.data.destination_language = "ja";
+  });
+  const found = posts("ListLatestTweetsTimeline", JSON.stringify(json));
   assert.ok(found.length > 0);
   for (const p of found) assert.equal(p.translation, null);
 });

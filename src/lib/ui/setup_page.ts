@@ -17,7 +17,7 @@ export function mountSetupPage(doc: Document, manager: ManagerHost, options: { c
       const unexpected = manager.actionError();
       choose.textContent = t(workspace === null ? "chooseFolder" : "chooseAnother");
       showText(byId(doc, "setup-chosen"), workspace === null ? "" : t("setupChosen", workspace.name));
-      showText(byId(doc, "setup-error"), problem !== "" ? problem : unexpected === "" ? "" : t("actionFailed", unexpected));
+      showText(byId(doc, "setup-error"), problem !== "" ? problem : unexpected);
       byId(doc, "setup-read-only").hidden = state.lock !== "waiting";
       start.hidden = !canStart(state);
     },

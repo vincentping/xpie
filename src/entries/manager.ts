@@ -2,6 +2,7 @@
 import { createDiagnosticLog } from "../lib/diagnostics/diagnostic_log.ts";
 import { listenForDiagnostics } from "../lib/diagnostics/listen.ts";
 import { idbEvents, idbPostCache, idbThreadCache, idbUserCache } from "../lib/store/idb.ts";
+import { colon, language, resolveLanguage, setLanguage } from "../lib/i18n/index.ts";
 import { devWrites, mountDevPage } from "../lib/ui/dev_page.ts";
 import { chooseProblem, createManagerHost } from "../lib/ui/manager_host.ts";
 import { mountMaterialPanel } from "../lib/ui/material_panel.ts";
@@ -14,15 +15,25 @@ import { installTestHooks } from "../lib/ui/test_hooks.ts";
 import { localize, t } from "../lib/ui/text.ts";
 import { mountUsersPanel } from "../lib/ui/users_panel.ts";
 
-localize(document);
+/** 生成任何文字之前：页面中写好的文字与 <html lang> 跟着语言换。 */
+function applyLanguage(): void {
+  document.documentElement.lang = language() === "zh_CN" ? "zh-CN" : "en";
+  localize(document);
+}
+setLanguage(resolveLanguage("system", chrome.i18n.getUILanguage()));
+applyLanguage();
 const { version } = chrome.runtime.getManifest();
 const diagnostics = createDiagnosticLog({ store: idbEvents, now: () => new Date() });
 listenForDiagnostics(chrome.runtime, diagnostics);
 
 /** 选择文件夹、修改设置没有成功的说明；下一次操作时清掉。 */
-let problem = "";
+const none = (): string => "";
+let problem = none;
 const panels: Array<() => void> = [];
-const render = (): void => panels.forEach((panel) => panel());
+const render = (): void => {
+  if (setLanguage(resolveLanguage(host.state.settings.language, chrome.i18n.getUILanguage()))) applyLanguage();
+  panels.forEach((panel) => panel());
+};
 
 const manager = createManagerHost(document, window, {
   onChange: render,
@@ -34,17 +45,20 @@ const { host } = manager;
 const settings = mountSettingControls(document, host, {
   onChange: render,
   onResult: (reason) => {
-    problem = reason === "" ? "" : t("settingNotSaved", reason);
+    // 已经写好的原因不跟着换语言。
+    const written = language();
+    problem = reason === null ? none : () => t("settingNotSaved", colon(language() === written ? reason : ""));
   },
 });
 
 const chooseFolder = (): void =>
   manager.run(async () => {
-    problem = "";
+    problem = none;
     render();
-    problem = chooseProblem(await manager.chooseFolder());
+    const result = await manager.chooseFolder();
+    problem = () => chooseProblem(result);
     // 从横条上选的，说明显示在设置页。
-    if (problem !== "" && (shell.current() === "main" || shell.current() === "users")) shell.show("settings");
+    if (problem() !== "" && (shell.current() === "main" || shell.current() === "users")) shell.show("settings");
     render();
   });
 const shell = mountShell(document, window, manager, { version, chooseFolder });
@@ -71,8 +85,8 @@ const users = mountUsersPanel(document, window, manager, {
 panels.push(
   shell.render,
   settings.render,
-  () => setup.render(problem),
-  () => settingsPage.render(problem),
+  () => setup.render(problem()),
+  () => settingsPage.render(problem()),
   materials.render,
   users.render,
   // 上次关闭边栏时没写进文件的备注。

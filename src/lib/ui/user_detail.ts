@@ -1,6 +1,7 @@
 // 用户详情：名称、标签与备注、互动时间线、存过的帖子。
 // 打开一个人时生成一次；之后只更新变化的部分，不打断正在输入的内容。
 
+import { joinItems, language } from "../i18n/index.ts";
 import type { Host } from "../workspace/host.ts";
 import type { ActionType } from "../x/actions.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
@@ -10,7 +11,7 @@ import { createThumbLoader } from "./media_urls.ts";
 import { draftSlot, writingStopped } from "./note_draft.ts";
 import { createNoteEditor } from "./note_editor.ts";
 import { personLabel, type Person } from "./people.ts";
-import { t } from "./text.ts";
+import { live, t } from "./text.ts";
 
 /** 时间线、存过的帖子先显示多少条；点“显示更多”再加这么多。 */
 const PAGE = 50;
@@ -64,7 +65,7 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
   const bar = el(doc, "div", "detail-bar");
   const back = button(doc, "", options.onBack, { control: "user_back" });
   const wide = win.matchMedia("(min-width: 900px)");
-  const labelBack = (): void => void (back.textContent = wide.matches ? t("closeDetail") : t("back"));
+  const labelBack = (): void => void live(back, () => (back.textContent = wide.matches ? t("closeDetail") : t("back")));
   labelBack();
   wide.addEventListener("change", labelBack);
   bar.append(back);
@@ -113,21 +114,23 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
       return item;
     }),
   );
-  const moreTimeline = button(doc, t("showMore"), () => {
+  const moreTimeline = button(doc, () => t("showMore"), () => {
     timelineMax += PAGE;
     refresh();
   });
 
   const materialTitle = el(doc, "h3", "");
-  const noMaterials = el(doc, "p", "hint", t("noUserMaterials"));
+  const noMaterials = el(doc, "p", "hint", () => t("noUserMaterials"));
   const list = el(doc, "ul", "plain mat-list");
   let shown: readonly MaterialEntry[] = [];
+  let shownIn = language();
   const renderMaterials = (): void => {
     const next = (materials ?? []).slice(0, materialMax);
     // 索引更新时没有变的条目还是同一个对象。
-    if (next.length === shown.length && next.every((entry, i) => entry === shown[i])) return;
+    if (shownIn === language() && next.length === shown.length && next.every((entry, i) => entry === shown[i])) return;
     const focused = list.contains(doc.activeElement) ? (doc.activeElement as HTMLElement).dataset.xpieMaterial : undefined;
     shown = next;
+    shownIn = language();
     thumbs.reset();
     list.replaceChildren(
       ...next.map((entry) => {
@@ -142,7 +145,7 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
     const id = (event.target as Element).closest<HTMLElement>("[data-xpie-material]")?.dataset.xpieMaterial;
     if (id !== undefined) options.onMaterial(id);
   });
-  const moreMaterials = button(doc, t("showMore"), () => {
+  const moreMaterials = button(doc, () => t("showMore"), () => {
     materialMax += PAGE;
     refresh();
   });
@@ -158,7 +161,7 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
     // 还没读完时不能说没有；日志有认不出的内容时，说明原因。
     timelineTitle.hidden = !loaded;
     const unread = errors.filter((path) => path.startsWith("interactions/"));
-    showText(noTimeline, !loaded || interactions.length > 0 ? "" : unread.length > 0 ? t("peopleUnreadable", unread.join("、")) : t("noInteractions"));
+    showText(noTimeline, !loaded || interactions.length > 0 ? "" : unread.length > 0 ? t("peopleUnreadable", joinItems(unread)) : t("noInteractions"));
     // 用过几个账号时才写明是哪个。
     const several = new Set(interactions.map((r) => r.my_handle)).size > 1;
     renderTimeline(

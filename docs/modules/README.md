@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `page_bridge.ts` | x.com 页面，MAIN world，`document_start` | 安装 fetch/XHR 包装，把看到的 GraphQL operation、时间线类的响应、写操作的请求体与响应发给内容脚本。读取 `authorization`、请求模板与生成 transaction-id 只在开发与测试构建中有 |
 | `content.ts` | x.com 页面，ISOLATED world，`document_start` | 接收并校验 page_bridge 的消息；解析响应后发 `report_capture`、`report_action`、`report_interaction`、`report_list_page`；内存中保留最近解析的帖子；帖子、引用卡片与长文页面上的“存素材”与下载按钮与详情页的“存整串”（发 `save_post`、`save_thread`）；接收 `material_progress` 显示进度；`query_marks` 回显。开发与测试构建中另有 `ui/dev_content.ts` |
-| `background.ts` | Service Worker | 每次启动把点工具栏图标设为打开边栏；`report_capture` 中的帖子与 X 给出的中文译文写进帖子缓存，用户写进用户缓存，没有选好文件夹时都不写；`report_interaction` 补全后入待写队列（[users.md](users.md)）；`report_translation` 中用户点 X 翻译按钮得到的译文补给缓存中的帖子；`save_post`、`save_thread` 从缓存取帖子与译文，生成 `save_material` 入待写队列；串推的先后写进串推缓存；`query_marks` 读素材索引，只回布尔标记；`query_settings` 读设置缓存，只回网页需要的设置。`debug_write_snapshot` 只在开发与测试构建中接受 |
+| `background.ts` | Service Worker | 每次启动把点工具栏图标设为打开边栏；`report_capture` 中的帖子与 X 给出的译文写进帖子缓存，用户写进用户缓存，没有选好文件夹时都不写；`report_interaction` 补全后入待写队列（[users.md](users.md)）；`report_translation` 中用户点 X 翻译按钮得到的译文补给缓存中的帖子；`save_post`、`save_thread` 从缓存取帖子与译文，生成 `save_material` 入待写队列；串推的先后写进串推缓存；`query_marks` 读素材索引，只回布尔标记；`query_settings` 读设置缓存，只回网页需要的设置。`debug_write_snapshot` 只在开发与测试构建中接受 |
 | `manager.ts` | 管理页 `manager.html`，只在边栏中显示（manifest 的 `side_panel.default_path`） | 唯一的界面页面：首次设置、素材、用户、设置、写入异常的处理；累计诊断信息（[diagnostics.md](diagnostics.md)）。开发与测试构建中另有“开发”部分（`ui/dev_page.ts`）；测试构建中安装 `globalThis.xpieTest`（`ui/test_hooks.ts`） |
 
 ### 三种构建（`build.mjs`）
@@ -40,7 +40,7 @@
 - 横条在顶部，素材页、用户页与设置页都显示：只读说明、暂停的原因与按钮、“有 N 条没有保存”（点开列出每条，可重试、放弃）、操作的意外错误。
 - 齿轮上的红点（`data-xpie-attention`）：暂停、搁置、属于其他工作空间的任务、外部改动。齿轮的提示写出原因与条数（`attentionReasons`）；设置页中“外部改动”“属于另一个工作空间”两节的标题前也有红点，暂停与搁置由横条说明。
 - 界面标记 `data-xpie-control` 供端到端测试使用，产品构建中也有。同名的只有 `retry`、`discard`（每条任务各一个）；设置页与横条中选择文件夹的按钮分别叫 `change_folder`、`banner_choose_folder`。
-- 文案在 `static/_locales/zh_CN/messages.json`（`ui/text.ts` 的 `t()`、HTML 中的 `data-i18n`）；`panel_state.test.ts` 检查有没有缺少或多余的。写入层给出的原因（搁置、暂停的说明）、x.com 页面上的文字、“开发”页的文字仍写在代码中。
+- 文案见下文[“界面语言”](#界面语言)。
 - 主题：`<html data-theme="light|dark">`，设置为 `system` 时跟随系统并随系统变化。
 - 列表用 `ui/dom.ts` 的 `createListRenderer`：内容没变就不重新生成，否则下载进度等频繁的刷新会把用户正要点的按钮换掉。
 - 宽布局：只用 CSS 媒体查询 `min-width: 900px`（边栏中视口宽度就是边栏宽度），设置页分两栏，素材页与用户页为列表与详情两栏。
@@ -51,6 +51,18 @@
 只读的边栏（另一个窗口持有写入锁）不能改设置、重试、放弃，也不能更换文件夹（按钮禁用，`host.choose` 返回 `read_only`）：当前工作空间是各窗口共用的记录，写入的窗口更换后其他窗口跟着切换（[workspace.md](workspace.md) §3d）。“重建索引”也禁用：索引是各窗口共用的，由写入的边栏更新。
 
 只读的边栏随写入的边栏更新素材与“等待写入”条数（`BroadcastChannel`，[workspace.md](workspace.md) §3d）；下载进度与重建进度只在写入的边栏显示。
+
+## 界面语言
+
+文案在 `static/_locales/zh_CN/messages.json` 与 `en/messages.json`，两份的键相同，由 `lib/i18n/index.ts` 查找。它们在构建时打进代码：`chrome.i18n.getMessage` 只跟随浏览器，不能在设置中切换。浏览器自己用的只有 manifest 中的名称与简介。`page_bridge` 不显示文字，不引用这个模块。
+
+- **现在的语言**：管理页、内容脚本、Service Worker 各有一份，由入口调用 `setLanguage(resolveLanguage(设置, chrome.i18n.getUILanguage()))`。读到设置之前按 `system`。管理页在每次刷新开头调用；内容脚本在 `query_settings` 的回复有变化时调用；Service Worker 在处理入队、更新图标提示之前按设置缓存调用。模块的初始值是中文，单元测试不用先设置。
+- **查文案**：代码中用 `t("键", …)`，HTML 中用 `data-i18n`、`data-i18n-title`。没有这个键时抛出；`panel_state.test.ts` 检查整个 `src/` 有没有缺少或多余的键。设置页“语言 / Language”与“跟随浏览器 / Browser language”两种界面中写法相同，直接写在 `manager.html`。
+- **标点**：接在后面的说明用 `colon`、`parens`，几项连在一起用 `joinItems`、`joinClauses`；说明为空时什么都不加。
+- **技术细节**：校验、解析给出的具体原因只有中文，显示前经过 `technical`（异常用 `errorDetail`），英文界面中为空，只留外层那句话；浏览器给出的异常原样显示。因此原因可能是空文字，判断有没有出错要看状态或 `null`。也不能靠匹配原因的文字判断情况，用错误类型、代码或单独的字段（例如 `UnsavableError`、`EditResult.code`、素材索引的 `note_error`）。
+- **切换时不重新加载边栏**，正在写的备注与标签留在原处。每次刷新都重新生成的文字自然是新的；`createListRenderer` 在语言变了时重新生成；只生成一次的节点用 `ui/text.ts` 的 `live` 登记（`el`、`button` 的文字参数传函数即可），由 `localize` 重写。`<html lang>` 跟着变。
+- **已经写好的原因**：编辑没有成功的原因，换语言后改用同一类原因的概括（`reasonText`）；X 页面上由 Service Worker、管理页给出的原因换语言后去掉。队列中搁置任务的原因保持写下时的语言。
+- 不随界面语言变化的：工作空间中的文件、`console` 与“开发”页的日志、只在开发与测试构建中有的文字。
 
 ## 业务模块（`src/lib/`）
 
@@ -63,6 +75,7 @@
 | `messaging/` | page_bridge 与内容脚本的消息约定、握手；内容脚本 → 扩展的业务请求与校验；管理页消息的来源校验（`manager_sender.ts`）；查询显示标记（`mark_requests.ts`）；互动记录（`interaction_requests.ts`）；图标标记（`reminder.ts`）；各窗口边栏之间的通知（`panel_channel.ts`） | [messaging.md](messaging.md) |
 | `store/` | 被动拦截结果的内存缓存与统计（`capture_cache.ts`，调试）；帖子缓存（`post_cache.ts`）与内容脚本内存中的最近帖子（`recent_posts.ts`）；用户缓存（`user_cache.ts`）；关注列表同步的结果（`social_cache.ts`）；扩展源 IndexedDB 的薄封装（`idb.ts`：目录句柄、待写队列、文件修改时间记录、帖子缓存、用户缓存、素材索引） | 下文、[workspace.md](workspace.md)、[materials.md](materials.md) |
 | `diagnostics/` | 诊断信息：事件、计数与报告；开发构建中导出调试数据（`debug_export.ts`） | [diagnostics.md](diagnostics.md)、下文 |
+| `i18n/` | 界面语言的判断、文案查找、标点与技术细节的写法，见[“界面语言”](#界面语言) |
 | `ui/` | 界面：管理页（见上文）；帖子上的“存素材”与下载按钮、XPie 标识、网页使用的设置；只在开发与测试构建中有的调试界面 | 管理页：`shell.ts`、`panel_state.ts`、`manager_host.ts`（创建 `host`、选择文件夹、监听队列与焦点）、`setup_page.ts`、`settings_page.ts`、`setting_controls.ts`、`material_panel.ts`、`material_browser.ts`、`material_list.ts`、`material_detail.ts`、`material_query.ts`、`users_panel.ts`、`user_detail.ts`、`people.ts`、`profile_watch.ts`、`note_editor.ts`、`note_saver.ts`、`media_urls.ts`、`dialog.ts`、`dom.ts`、`text.ts`；网页：`post_buttons.ts`、`page_settings.ts`；调试：`dev_page.ts`、`dev_page.html`、`dev_content.ts`、`capture_view.ts`、`social_view.ts`、`seen_list.ts`、`debug_write_button.ts`；`test_hooks.ts`（测试构建的入口，见 [operations.md](../operations.md) §6） |
 
 

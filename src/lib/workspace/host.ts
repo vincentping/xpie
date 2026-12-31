@@ -1,9 +1,10 @@
 // 管理页持有工作空间（架构 §5）：选择与恢复授权、写入锁、按顺序执行待写队列、写入异常、设置、外部改动检测。
 // 不碰 DOM：界面由 lib/ui/ 按 state 渲染；浏览器 API 由 manager.ts 注入。
 
+import { colon, errorDetail, t, technical } from "../i18n/index.ts";
 import { acceptExternalChange, checkFile, stampOf, type ExternalChange, type Stamp, type StampStore } from "./file_stamps.ts";
 import { fileAt, writeWhole, type PermissionedDirHandle, type WsDirHandle } from "./fs_types.ts";
-import { DISK_FULL, checkEnvironment, isDiskFull, type Paused } from "./environment.ts";
+import { checkEnvironment, diskFull, isDiskFull, type Paused } from "./environment.ts";
 import { SETTINGS_CACHE_KEY, cachedSettingsFor, parseSettings, settingsOf, withSettings, type CachedSettings, type Settings } from "./settings.ts";
 import { cleanSwapFiles, createWriteTracker, memoryWritingStore, type WriteTracker, type WritingStore } from "./swap_cleanup.ts";
 import type { WriteOptions, WriteOutcome } from "./snapshot_writer.ts";
@@ -22,7 +23,7 @@ import { executeSaveInteractions } from "./interaction_writer.ts";
 import { NO_PEOPLE, createPeopleReader, isPeoplePath, type PeopleState } from "./people_reader.ts";
 import { createMaterialIndexer } from "./material_indexer.ts";
 import { inBatches } from "./batches.ts";
-import { isPostId, mediaPostId, type MediaStatus, type Meta, type MetaMedia, type NotePatch } from "./material_format.ts";
+import { errorText, isPostId, mediaPostId, type MediaStatus, type Meta, type MetaMedia, type NotePatch } from "./material_format.ts";
 import { parsePanelMessage, type PanelMessage } from "../messaging/panel_channel.ts";
 import { scanMaterial } from "./material_scan.ts";
 import { missingMedia, type MissingMedia } from "../messaging/mark_requests.ts";
@@ -139,7 +140,8 @@ const SCAN_BATCH_ITEMS = 500;
 /** 存过整串的素材：进度里带上条数（含第一条）与有没有存齐；其他素材为空。 */
 const threadProgress = (meta: Meta | undefined): { thread?: ThreadProgress } => (meta?.thread === undefined ? {} : { thread: { count: meta.thread.posts.length + 1, complete: meta.thread.complete } });
 
-const MEDIA_LABEL: Record<MetaMedia["type"], string> = { photo: "图片", animated_gif: "GIF ", video: "视频" };
+/** 网页上说明没有下载时句首的名称。 */
+const MEDIA_NOUN: Record<MetaMedia["type"], string> = { photo: "nounPhoto", animated_gif: "nounGif", video: "nounVideo" };
 
 /** 工作空间中的一个文件属于哪条素材；不属于素材时为 null。 */
 function materialIdOf(path: string): string | null {
@@ -264,7 +266,7 @@ export function createHost(deps: HostDeps) {
   /** 环境有没有问题：先授权、文件夹，再看这次的异常是不是磁盘已满。有问题就暂停。 */
   async function environmentProblem(ws: OpenWorkspace, error?: unknown): Promise<Paused | null> {
     const env = await checkEnvironment(ws.handle, ws.workspace_id);
-    const problem = env.problem ?? (isDiskFull(error) ? DISK_FULL : null);
+    const problem = env.problem ?? (isDiskFull(error) ? diskFull() : null);
     if (current === ws) {
       setPermission(env.permission);
       if (problem !== null) setPaused(problem);
@@ -280,7 +282,10 @@ export function createHost(deps: HostDeps) {
     if (cached?.workspace_id === ws.workspace_id && JSON.stringify(cached.settings) === JSON.stringify(settings)) return;
     // 缓存是各窗口共用的：只有共用记录中的工作空间才能写。
     const saved = await deps.kv.get<CurrentWorkspace>(CURRENT_KEY);
-    if (current === ws && saved?.workspace_id === ws.workspace_id) await deps.kv.set(SETTINGS_CACHE_KEY, { workspace_id: ws.workspace_id, settings } satisfies CachedSettings);
+    if (current !== ws || saved?.workspace_id !== ws.workspace_id) return;
+    await deps.kv.set(SETTINGS_CACHE_KEY, { workspace_id: ws.workspace_id, settings } satisfies CachedSettings);
+    // 图标的提示按设置的语言写。
+    deps.checkReminder?.();
   }
 
   async function refreshQueue(): Promise<void> {
@@ -326,7 +331,7 @@ export function createHost(deps: HostDeps) {
         return { ok: false, action: "drop", reason: outcome.reason };
       }
       if (outcome.status === "conflict") return pauseOrHold(outcome.reason, outcome.path, outcome.error);
-      if (outcome.status === "error") return pauseOrHold(`读写文件出错：${String(outcome.error)}`, outcome.path, outcome.error);
+      if (outcome.status === "error") return pauseOrHold(t("fileError", colon(errorDetail(outcome.error))), outcome.path, outcome.error);
       for (const path of outcome.wrote) recordEvent(path.endsWith("note.json") ? "note_written" : path.endsWith("article.md") ? "article_written" : "meta_written", { task_id: task.task_id, post_id: request.post.id, path });
       recordEvent("material_saved", { task_id: task.task_id, post_id: request.post.id, created: outcome.created, ms: Math.round(clock() - started), queued_at: task.queued_at });
       // 上次已经写完、没来得及确认的任务重放时也没有写入，但它就是第一次收藏（saved_at 取自任务）。
@@ -341,7 +346,7 @@ export function createHost(deps: HostDeps) {
         if (outcome.status === "conflict") return pauseOrHold(outcome.reason, outcome.path, outcome.error);
         return { ok: true, detail: `${outcome.appended} 条互动` };
       } catch (error) {
-        return pauseOrHold(`读写文件出错：${String(error)}`, interactionPath(request.record.at).join("/"), error);
+        return pauseOrHold(t("fileError", colon(errorDetail(error))), interactionPath(request.record.at).join("/"), error);
       }
     }
     if (deps.dev === undefined) return { ok: false, action: "drop", reason: "调试任务，这个版本不执行" };
@@ -357,7 +362,7 @@ export function createHost(deps: HostDeps) {
           : undefined,
       });
     } catch (error) {
-      return pauseOrHold(`读写文件出错：${String(error)}`, null, error);
+      return pauseOrHold(t("fileError", colon(errorDetail(error))), null, error);
     }
     if (outcome.status === "conflict") return pauseOrHold(outcome.reason, outcome.path, undefined);
     return { ok: true, detail: outcome.status === "already" ? `${outcome.path}（已在文件中，未重复写入）` : `${outcome.path}（追加 ${outcome.appendedLines} 行）` };
@@ -618,8 +623,8 @@ export function createHost(deps: HostDeps) {
    */
   async function updateSettings(patch: Partial<Settings>): Promise<{ ok: true } | { ok: false; reason: string }> {
     return serial(async () => {
-      if (current === null) return { ok: false, reason: "还没有选择工作空间" };
-      if (state.lock !== "held") return { ok: false, reason: "另一个窗口的 XPie 正在写入，这里不能修改" };
+      if (current === null) return { ok: false, reason: t("editNoFolder") };
+      if (state.lock !== "held") return { ok: false, reason: t("editReadOnly") };
       const ws = current;
       const env = await checkEnvironment(ws.handle, ws.workspace_id);
       const refuse = (reason: string, error?: unknown): { ok: false; reason: string } => {
@@ -636,7 +641,7 @@ export function createHost(deps: HostDeps) {
       try {
         text = withSettings(env.workspaceJson, patch);
       } catch (error) {
-        return refuse(error instanceof Error ? error.message : String(error), error);
+        return refuse(technical(errorText(error)), error);
       }
       try {
         const handle = await fileAt(ws.root, ["workspace.json"], true);
@@ -644,7 +649,7 @@ export function createHost(deps: HostDeps) {
         await stampsOf(ws).set("workspace.json", stampOf(await handle.getFile()));
       } catch (error) {
         const problem = await environmentProblem(ws, error);
-        return refuse(problem?.reason ?? `写入出错：${String(error)}`, error);
+        return refuse(problem?.reason ?? t("writeError", colon(errorDetail(error))), error);
       }
       await applySettings(ws, settingsOf(text));
       return { ok: true };
@@ -817,12 +822,12 @@ export function createHost(deps: HostDeps) {
       const p = progress.get(job.post_id);
       if (p !== undefined && missing !== null) p.missing = missing;
       const item = p?.items.get(job.index);
-      const label = item === undefined ? "" : MEDIA_LABEL[item.type];
+      const label = item === undefined ? "" : t(MEDIA_NOUN[item.type]);
       const note =
         attempt.status === "too_large"
-          ? `${label}超过 ${Math.round(attempt.limit / 1048576)} MB，${job.user ? "没有下载" : "没有自动下载"}`
+          ? t(job.user ? "noteTooLarge" : "noteTooLargeAuto", label, Math.round(attempt.limit / 1048576))
           : attempt.status === "error"
-            ? `${label}下载失败：${attempt.reason}`
+            ? t("noteDownloadFailed", label, colon(attempt.reason))
             : null;
       if (note !== null) log(`媒体 ${media}：${note}`);
       if (p === undefined) return;
@@ -899,9 +904,9 @@ export function createHost(deps: HostDeps) {
 
   /** 现在能不能改这个工作空间中的素材；能改时为 null。 */
   async function editProblem(ws: OpenWorkspace | null): Promise<EditResult | null> {
-    if (ws === null) return refuse("environment", "还没有选择工作空间");
-    if (state.lock !== "held") return refuse("read_only", "另一个窗口的 XPie 正在写入，这里不能修改");
-    if (current !== ws) return refuse("environment", "已经换了工作空间");
+    if (ws === null) return refuse("environment", t("editNoFolder"));
+    if (state.lock !== "held") return refuse("read_only", t("editReadOnly"));
+    if (current !== ws) return refuse("environment", t("editSwitched"));
     const problem = await environmentProblem(ws);
     return problem === null ? null : refuse("environment", problem.reason);
   }
@@ -912,7 +917,7 @@ export function createHost(deps: HostDeps) {
     const result = await serial(async (): Promise<EditResult | { value: T }> => {
       const problem = await editProblem(ws);
       if (problem !== null) return problem;
-      if (!isPostId(postId)) return refuse("missing", "素材不存在");
+      if (!isPostId(postId)) return refuse("missing", t("editMissing"));
       const outcome = await indexer.write(ws!, postId, () => job(ws!));
       if (outcome.status === "done") return { value: outcome.value };
       if (outcome.status === "refused") return refuse(outcome.code, outcome.reason);
@@ -940,7 +945,7 @@ export function createHost(deps: HostDeps) {
       if (entry !== undefined) base = { ...(patch.tags !== undefined ? { tags: [...entry.tags] } : {}), ...(patch.note !== undefined ? { note: entry.note } : {}) };
     }
     return editMaterial(postId, async (ws) =>
-      base === undefined ? { status: "refused", code: "missing", reason: "素材不存在" } : executeUpdateNote(ws.root, postId, patch, stampsOf(ws), base),
+      base === undefined ? { status: "refused", code: "missing", reason: t("editMissing") } : executeUpdateNote(ws.root, postId, patch, stampsOf(ws), base),
     );
   }
 
@@ -982,9 +987,9 @@ export function createHost(deps: HostDeps) {
     // 已经在排队的收藏先写完：否则删除之后它又会出现。
     await drain();
     const ws = current;
-    const heldReason = "这条素材还有任务没有保存：先在上方处理没有保存的任务，再删除";
+    const heldReason = t("editHeld");
     const problem = await serial(async () => (await editProblem(ws)) ?? ((await hasHeldTask(ws!, postId)) ? refuse("conflict", heldReason) : null));
-    if (problem !== null || ws === null) return problem ?? refuse("environment", "还没有选择工作空间");
+    if (problem !== null || ws === null) return problem ?? refuse("environment", t("editNoFolder"));
     deleting.add(postId);
     try {
       // 网页上还显示着下载进度：告诉它不再继续。
@@ -1280,7 +1285,7 @@ export function createHost(deps: HostDeps) {
         log(`打开工作空间出错：${String(error)}。没有切换`);
         // 原来文件夹的索引可能已经清掉：核对，没有就重建。
         if (forgotten !== null && current?.workspace_id === forgotten) void indexer.check();
-        return { ok: false, code: isDiskFull(error) ? "disk" : "error", detail: String(error) };
+        return { ok: false, code: isDiskFull(error) ? "disk" : "error", detail: errorDetail(error) };
       }
       if (result.status === "too_new") {
         log(`这个工作空间的格式版本是 ${result.schema_version}，高于本扩展支持的版本：请升级扩展。没有切换`);

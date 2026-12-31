@@ -62,7 +62,7 @@ X.com  ⇄  Chrome 扩展  ⇄  本地工作空间
 | 浏览中的帖子、媒体、用户资料 | 被动拦截 X 网页自己的 GraphQL 响应，由 Service Worker 写进扩展源 IndexedDB 的帖子缓存 | 无；缓存中没有就提示刷新页面，不从 DOM 读 |
 | X 长文的全文 | 打开长文时的 `TweetDetail` 或 `TweetResultByRestId` 响应；列表的响应只有标题、摘要与封面 | 无；没有打开过就只存摘要 |
 | 串推 | 打开帖子详情页与点“显示回复”时的 `TweetDetail` 响应；各条的先后与“后面还有没有”记在扩展源的串推缓存中，内容仍在帖子缓存 | 无；没有加载完就存已有的，写明可能不完整 |
-| X 的中文译文 | 帖子响应中自带的译文字段；用户点 X 的翻译按钮后网页收到的响应（请求体中有帖子 ID 与目标语言） | 无；没有译文就不保存 |
+| X 的中文、英文译文 | 帖子响应中自带的译文字段；用户点 X 的翻译按钮后网页收到的响应（请求体中有帖子 ID 与目标语言） | 无；没有译文就不保存 |
 | 用户自己的主动互动 | 拦截写操作请求（FavoriteTweet、CreateTweet、CreateRetweet、CreateBookmark 等） | — |
 | Followers / Following（没有做） | REST v1.1 列表接口（200/页） | 拦截 + 自动滚动；GraphQL 列表接口（实测可用，两种接口限额互补，如果做关注管理，按列表方向选择） |
 | 关系复查（没有做） | `friendships/lookup`（每次 100 个 ID） | 无；复查失败时记为“复查失败”，显示“本次未见” |
@@ -116,7 +116,7 @@ page_bridge 与 x.com 的脚本运行在同一个环境中；x.com 页面上的 
 | 删除素材 | 只有管理页 | 用户在边栏中点击并在询问中确认 | 该素材的目录与属于它的媒体文件 | 一次一条 |
 | 下载媒体 | 管理页执行；内容脚本可经 `save_post` 的 `download` 请求 | 图片与 GIF 随收藏自动；视频与超限 GIF 需用户点击已存帖子上的“下载视频”“下载 GIF”（`event.isTrusted`），或边栏素材详情中的“下载” | 只下载已保存素材 `meta.json` 中列出的媒体，主机只限 `pbs.twimg.com`、`video.twimg.com` | 单个文件的[大小](modules/materials.md)，自动下载与用户主动下载分开定；一次只下载一个 |
 | 查询显示标记 | 内容脚本 | 帖子出现在网页上 | 只返回布尔标记：已存、有译文、有备注、有视频没下载、有 GIF 没下载、长文只存了摘要、存了整串、整串没有存齐 | [单次 ID 数量](modules/messaging.md)；每个标签页的[请求频率](modules/messaging.md) |
-| 查询网页设置（`query_settings`） | 内容脚本 | 页面加载或重新获得焦点时 | 只返回按钮与标记是否显示、是否已选择工作空间；不返回其他设置与文件夹名 | 每个标签页的[请求频率](modules/messaging.md) |
+| 查询网页设置（`query_settings`） | 内容脚本 | 页面加载或重新获得焦点时 | 只返回按钮与标记是否显示、界面语言、是否已选择工作空间；不返回其他设置与文件夹名 | 每个标签页的[请求频率](modules/messaging.md) |
 | 关注同步（没有做） | 管理页 | 用户在管理页点击并确认风险 | 写 `social/` | 见 §4 主动请求约束 |
 
 超过上限时拒绝并提示用户，不静默丢弃已接受的任务。
@@ -131,7 +131,8 @@ page_bridge 与 x.com 的脚本运行在同一个环境中；x.com 页面上的 
 
 ## 7. 运行环境
 
-- 用户在 Windows、macOS 的 Chrome 或 Edge 上使用，界面中文。
+- 用户在 Windows、macOS 的 Chrome 或 Edge 上使用，界面有简体中文与英文，在设置中选择，默认跟随浏览器。扩展的名称与简介由浏览器按它自己的语言显示。
+- 文案由扩展打包在代码中按设置查找，不用 `chrome.i18n.getMessage`：它只跟随浏览器的语言，不能在设置中切换。
 
 ## 8. 技术选型
 
@@ -169,7 +170,7 @@ xpie/                        # 仓库根目录；npm 命令在此执行
 │   ├── manifest.json        #   手写
 │   ├── manager.html
 │   ├── icons/               #   16/32/48/128
-│   └── _locales/zh_CN/messages.json
+│   └── _locales/            #   zh_CN/、en/ 的 messages.json：全部界面文案
 ├── src/
 │   ├── entries/             # 每个入口一个文件，只组装模块，不写业务逻辑
 │   │   ├── page_bridge.ts       # MAIN world
@@ -183,6 +184,7 @@ xpie/                        # 仓库根目录；npm 命令在此执行
 │       ├── messaging/       #   部件之间的消息类型与收发
 │       ├── workspace/       #   目录授权、写入、待写队列、契约校验、外部改动检测
 │       ├── store/           #   IndexedDB 薄封装与索引
+│       ├── i18n/            #   界面语言的判断与文案查找
 │       ├── diagnostics/     #   诊断信息收集与导出
 │       └── ui/              #   界面：DOM 辅助函数、Shadow DOM 注入组件、管理页组件、打开管理页
 ├── tests/

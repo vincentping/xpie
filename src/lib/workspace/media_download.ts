@@ -2,6 +2,7 @@
 // 地址只取自 meta.json，下载前再次检查协议与主机；不带 Cookie；边下载边写入（响应流接到 createWritable 的写入流），
 // 不把整个文件读进内存；超过上限或失败时 abort()，不留下半个文件。状态更新由调用方以 media_status 任务进入串行队列。
 
+import { colon, errorDetail, t, technical } from "../i18n/index.ts";
 import { stampOf, type StampStore } from "./file_stamps.ts";
 import { fileAt, fileIfExists, type WsDirHandle, type WsFileHandle, type WsWritable } from "./fs_types.ts";
 import { PHOTO_HOST, VIDEO_HOST, type MediaStatus, type MetaMedia } from "./material_format.ts";
@@ -37,7 +38,7 @@ function hostIs(url: string, host: string): boolean {
  */
 export function downloadUrl(media: Pick<MetaMedia, "type" | "url" | "variants">, quality: VideoQuality = "highest"): { ok: true; url: string } | { ok: false; reason: string } {
   if (media.type === "photo") {
-    if (!hostIs(media.url, PHOTO_HOST)) return { ok: false, reason: `图片地址不是 https://${PHOTO_HOST}/` };
+    if (!hostIs(media.url, PHOTO_HOST)) return { ok: false, reason: technical(`图片地址不是 https://${PHOTO_HOST}/`) };
     const url = new URL(media.url);
     url.search = "";
     url.hash = "";
@@ -45,7 +46,7 @@ export function downloadUrl(media: Pick<MetaMedia, "type" | "url" | "variants">,
     return { ok: true, url: url.href };
   }
   const mp4 = media.variants.filter((v) => v.content_type === "video/mp4");
-  if (mp4.length === 0) return { ok: false, reason: "没有 video/mp4 码率" };
+  if (mp4.length === 0) return { ok: false, reason: technical("没有 video/mp4 码率") };
   const rate = (v: (typeof mp4)[number]): number => v.bitrate ?? -1;
   const highest = (list: typeof mp4): (typeof mp4)[number] => list.reduce((a, b) => (rate(b) > rate(a) ? b : a));
   let best = highest(mp4);
@@ -55,7 +56,7 @@ export function downloadUrl(media: Pick<MetaMedia, "type" | "url" | "variants">,
     if (small.length > 0) best = highest(small);
     else if (known.length > 0) best = known.reduce((a, b) => (rate(b) < rate(a) ? b : a));
   }
-  if (!hostIs(best.url, VIDEO_HOST)) return { ok: false, reason: `码率地址不是 https://${VIDEO_HOST}/` };
+  if (!hostIs(best.url, VIDEO_HOST)) return { ok: false, reason: technical(`码率地址不是 https://${VIDEO_HOST}/`) };
   return { ok: true, url: best.url };
 }
 
@@ -96,7 +97,7 @@ export async function downloadMedia(root: WsDirHandle, media: MetaMedia, options
   try {
     segments = mediaSegments(media.file);
   } catch (error) {
-    return { status: "error", reason: String(error), retry: false };
+    return { status: "error", reason: technical(String(error)), retry: false };
   }
   const started = options.now();
   const controller = new AbortController();
@@ -107,7 +108,7 @@ export async function downloadMedia(root: WsDirHandle, media: MetaMedia, options
     try {
       response = await options.fetch(source.url, { credentials: "omit", signal: controller.signal, cache: "no-store" });
     } catch (error) {
-      return { status: "error", reason: `请求失败：${String(error)}`, retry: true, cause: error };
+      return { status: "error", reason: t("downloadRequestFailed", colon(errorDetail(error))), retry: true, cause: error };
     }
     if (!response.ok || response.body === null) {
       return { status: "error", reason: `HTTP ${response.status}`, retry: response.status >= 500 || response.status === 429 || response.status === 0 };
@@ -128,7 +129,7 @@ export async function downloadMedia(root: WsDirHandle, media: MetaMedia, options
       writable = await handle.createWritable();
     } catch (error) {
       controller.abort();
-      return { status: "error", reason: `不能写入文件：${String(error)}`, retry: true, cause: error };
+      return { status: "error", reason: t("downloadWriteFailed", colon(errorDetail(error))), retry: true, cause: error };
     }
     const reader = response.body.getReader();
     let received = 0;
@@ -157,12 +158,12 @@ export async function downloadMedia(root: WsDirHandle, media: MetaMedia, options
       }
       if (total !== null && received !== total) {
         await cleanup();
-        return { status: "error", reason: `收到 ${received} 字节，应为 ${total}`, retry: true };
+        return { status: "error", reason: t("downloadIncomplete", received, total), retry: true };
       }
       await writable.close();
     } catch (error) {
       await cleanup();
-      return { status: "error", reason: `下载中断：${String(error)}`, retry: true, cause: error };
+      return { status: "error", reason: t("downloadInterrupted", colon(errorDetail(error))), retry: true, cause: error };
     }
     await options.stamps.set(media.file, stampOf(await handle.getFile()));
     return { status: "downloaded", bytes: received, ms: Math.round(options.now() - started) };
@@ -225,7 +226,7 @@ export function createMediaQueue(deps: MediaQueueDeps) {
   let stopped = false;
 
   async function runOne(job: MediaJob): Promise<void> {
-    let attempt: JobAttempt = { status: "error", reason: "没有执行", retry: false };
+    let attempt: JobAttempt = { status: "error", reason: technical("没有执行"), retry: false };
     const controller = new AbortController();
     const { signal } = controller;
     const cancelled = new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve()));
@@ -237,7 +238,7 @@ export function createMediaQueue(deps: MediaQueueDeps) {
       try {
         attempt = await deps.attempt(job, signal);
       } catch (error) {
-        attempt = { status: "error", reason: String(error), retry: true, cause: error };
+        attempt = { status: "error", reason: errorDetail(error), retry: true, cause: error };
       }
       if (attempt.status !== "error" || !attempt.retry) break;
     }

@@ -1,6 +1,7 @@
 // “用户”页：正在看的人、搜索、列表、详情，接到 host.state、用户缓存与活动标签页上。
 // 跟随浏览：直接显示正在看的人的详情；用户自己点开的人不换掉。不切换页签。
 
+import { joinItems } from "../i18n/index.ts";
 import { isUsersChanged } from "../messaging/interaction_requests.ts";
 import { findByHandle, type UserCacheEntry, type UserCacheStore } from "../store/user_cache.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
@@ -11,7 +12,7 @@ import { excerpt, formatTime } from "./material_list.ts";
 import { tagCounts } from "./material_query.ts";
 import { buildPeople, listPeople, withLatestName, type PeopleList, type Person, type PersonName } from "./people.ts";
 import { watchProfile } from "./profile_watch.ts";
-import { t } from "./text.ts";
+import { live, t } from "./text.ts";
 import { nameOf, openUserDetail, type UserDetail } from "./user_detail.ts";
 
 /** 列表先显示多少人；点“显示更多”再加这么多。 */
@@ -30,7 +31,7 @@ export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, 
   const list = byId(doc, "users-list");
   const more = byId(doc, "users-more");
   const tabs: Record<PeopleList, HTMLElement> = { noted: byId(doc, "users-noted"), interacted: byId(doc, "users-interacted") };
-  search.placeholder = t("usersSearchPlaceholder");
+  live(search, () => (search.placeholder = t("usersSearchPlaceholder")));
 
   let people = new Map<string, Person>();
   let source: PeopleState | null = null;
@@ -144,7 +145,7 @@ export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, 
     const empty = found[which].length > 0 || !loaded ? "" : search.value.trim() !== "" ? t("usersNoResults") : t(which === "noted" ? "usersNotedEmpty" : "usersInteractedEmpty");
     showText(byId(doc, "users-empty"), empty);
     const errors = byId(doc, "users-errors");
-    const text = host.state.people.errors.length === 0 ? "" : t("peopleUnreadable", host.state.people.errors.join("、"));
+    const text = host.state.people.errors.length === 0 ? "" : t("peopleUnreadable", joinItems(host.state.people.errors));
     if (errors.textContent !== text) showText(errors, text);
 
     if (detail !== null && opened !== null) detail.update(personOf(opened), index == null ? null : (materialsOf.get(opened.rest_id) ?? []), pinned !== null);

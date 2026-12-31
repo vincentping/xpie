@@ -1,9 +1,10 @@
 // 边栏中对一条素材的操作：编辑标签与备注、删除、下载没有下载的媒体（契约 §4）。
 // 都在串行队列中执行，不经过待写队列，成败当场显示；不覆盖被外部改动的文件。
 
+import { colon, errorDetail, parens, t, technical } from "../i18n/index.ts";
 import type { StampStore } from "./file_stamps.ts";
 import { isNotFound, type WsDirHandle } from "./fs_types.ts";
-import { checkNotePatch, editNote, formatMaterialJson, noteDiffers, isPostId, materialDir, mediaPostId, parseMeta, type Meta, type NotePatch } from "./material_format.ts";
+import { checkNotePatch, editNote, errorText, formatMaterialJson, noteDiffers, isPostId, materialDir, mediaPostId, parseMeta, type Meta, type NotePatch } from "./material_format.ts";
 import { Conflict, markForDownload, mediaSegments, readNote, readText, reconcile, writeChecked } from "./material_writer.ts";
 import { cleanSwapFiles } from "./swap_cleanup.ts";
 
@@ -16,14 +17,14 @@ export type EditResult = { ok: true } | { ok: false; code: "read_only" | "confli
 /** 文件操作的结果。failed：读写时出现异常，由 host 先查环境。 */
 export type EditOutcome<T> = { status: "done"; value: T } | { status: "refused"; code: "conflict" | "missing" | "invalid"; reason: string } | { status: "failed"; error: unknown; reason: string };
 
-const MISSING = { status: "refused", code: "missing", reason: "素材不存在" } as const;
+const missing = () => ({ status: "refused", code: "missing", reason: t("editMissing") }) as const;
 
 export async function outcomeOf<T>(job: () => Promise<EditOutcome<T>>): Promise<EditOutcome<T>> {
   try {
     return await job();
   } catch (error) {
-    if (error instanceof Conflict) return { status: "refused", code: "conflict", reason: `${error.message}（${error.path}）` };
-    return { status: "failed", error, reason: error instanceof RemoveError ? error.message : `读写文件出错：${String(error)}` };
+    if (error instanceof Conflict) return { status: "refused", code: "conflict", reason: error.message + parens(error.path) };
+    return { status: "failed", error, reason: error instanceof RemoveError ? error.message : t("fileError", colon(errorDetail(error))) };
   }
 }
 
@@ -35,7 +36,7 @@ async function metaOf(root: WsDirHandle, postId: string): Promise<Meta | null> {
   try {
     return parseMeta(text, postId);
   } catch (error) {
-    throw new Conflict("UnrecognizedFileError", segments.join("/"), `文件内容无法识别：${error instanceof Error ? error.message : String(error)}`);
+    throw new Conflict("UnrecognizedFileError", segments.join("/"), t("fileUnrecognized", colon(technical(errorText(error)))));
   }
 }
 
@@ -45,7 +46,7 @@ async function metaOf(root: WsDirHandle, postId: string): Promise<Meta | null> {
  */
 export function executeUpdateNote(root: WsDirHandle, postId: string, patch: NotePatch, stamps: StampStore, expected: NotePatch): Promise<EditOutcome<boolean>> {
   return outcomeOf(async () => {
-    if (!isPostId(postId)) return MISSING;
+    if (!isPostId(postId)) return missing();
     let checked: NotePatch;
     try {
       checked = checkNotePatch(patch);
@@ -53,13 +54,13 @@ export function executeUpdateNote(root: WsDirHandle, postId: string, patch: Note
       return { status: "refused", code: "invalid", reason: (error as Error).message };
     }
     const dir = materialDir(postId);
-    if ((await readText(root, [...dir, "meta.json"])) === null) return MISSING;
+    if ((await readText(root, [...dir, "meta.json"])) === null) return missing();
     const segments = [...dir, "note.json"];
     const existing = await readNote(root, segments);
     const next = editNote(existing, checked);
     // 文件里已经是要写的内容（如草稿写完、还没删去时关闭了边栏）：不用写，也不算冲突。
     if (next === null) return { status: "done", value: false };
-    if (noteDiffers(existing, expected)) throw new Conflict("ExternalModifiedError", segments.join("/"), "文件被外部修改，没有覆盖");
+    if (noteDiffers(existing, expected)) throw new Conflict("ExternalModifiedError", segments.join("/"), t("fileModified"));
     await writeChecked(root, segments, formatMaterialJson(next), stamps);
     return { status: "done", value: true };
   });
@@ -69,7 +70,7 @@ export function executeUpdateNote(root: WsDirHandle, postId: string, patch: Note
 export function executeMarkDownload(root: WsDirHandle, postId: string, stamps: StampStore): Promise<EditOutcome<Meta>> {
   return outcomeOf(async () => {
     const meta = isPostId(postId) ? await metaOf(root, postId) : null;
-    if (meta === null) return MISSING;
+    if (meta === null) return missing();
     const next = markForDownload(await reconcile(root, meta));
     if (JSON.stringify(next) !== JSON.stringify(meta)) await writeChecked(root, [...materialDir(postId), "meta.json"], formatMaterialJson(next), stamps);
     return { status: "done", value: next };
@@ -90,7 +91,7 @@ async function removeFile(root: WsDirHandle, segments: readonly string[], stamps
   } catch (error) {
     if (isNotFound(error)) return;
     if (stamp !== undefined) await stamps.set(path, stamp);
-    throw new RemoveError(`没有删完：${path} 可能正被其他程序使用，关闭后再删一次（${String(error)}）`, { cause: error });
+    throw new RemoveError(t("fileInUse", path, parens(errorDetail(error))), { cause: error });
   }
 }
 
@@ -101,7 +102,7 @@ async function removeFile(root: WsDirHandle, segments: readonly string[], stamps
 export function executeDelete(root: WsDirHandle, postId: string, stamps: StampStore, leftovers: readonly string[] = []): Promise<EditOutcome<null>> {
   return outcomeOf(async () => {
     const meta = isPostId(postId) ? await metaOf(root, postId) : null;
-    if (meta === null) return MISSING;
+    if (meta === null) return missing();
     const files = meta.media.map((m) => m.file).filter((file) => mediaPostId(file) === postId);
     const dir = materialDir(postId);
     await cleanSwapFiles(root, [...files.filter((f) => leftovers.includes(f)), `${dir.join("/")}/meta.json`, `${dir.join("/")}/note.json`, `${dir.join("/")}/article.md`]);

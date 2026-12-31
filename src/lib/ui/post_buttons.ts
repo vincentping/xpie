@@ -10,6 +10,7 @@
 // 只响应用户真实的点击（event.isTrusted）；状态与标记一律按文本插入。
 
 import type { Marks } from "../messaging/mark_requests.ts";
+import { t } from "../i18n/index.ts";
 import type { ArticlePost } from "../store/recent_posts.ts";
 import type { PageSettings } from "../workspace/settings.ts";
 import { createLogo } from "./logo.ts";
@@ -138,29 +139,8 @@ export function showsAny(kind: "main" | "quote", s: PageSettings): boolean {
 /** 下载按钮的文字：已存、有视频没下载时“下载视频”，只有 GIF 没下载时“下载 GIF”；其他情况没有这个按钮，为 null。 */
 export function downloadLabel(m: Marks): string | null {
   if (!m.saved) return null;
-  return m.video_missing ? "下载视频" : m.gif_missing ? "下载 GIF" : null;
+  return m.video_missing ? t("downloadVideo") : m.gif_missing ? t("downloadGif") : null;
 }
-
-const LABELS = {
-  main: { save: "存素材", saved: "已存素材" },
-  quote: { save: "存引用帖", saved: "已存引用帖" },
-};
-const SUMMARY_LABEL = "已存摘要";
-const THREAD_LABELS = { partial: "已存部分", saved: "已存整串" };
-const WHERE = "存到自己电脑的文件夹里，与 X 的书签无关";
-const TITLES = {
-  main: `XPie：把这条帖子的原文、图片、GIF 和 X 给出的中文译文${WHERE}`,
-  quote: `XPie：把被引用的这条帖子的原文、图片、GIF 和 X 给出的中文译文${WHERE}`,
-  saved: `XPie：已${WHERE}。再点一次会补上译文，并重新下载失败的图片和 GIF`,
-  full: `XPie：把这篇长文的正文和插图${WHERE}。之前只存了标题、摘要和封面`,
-  summary: `XPie：这篇长文的标题、摘要和封面已${WHERE}。打开长文后，可以再存全文和插图`,
-  opened: `XPie：这篇长文的标题、摘要和封面已${WHERE}。这个网页还没有读到全文，读到后可以再存全文和插图`,
-  thread: `XPie：把作者连续回复自己的这一串存成一条素材，${WHERE}`,
-  thread_partial: `XPie：这一串的一部分已${WHERE}，可能不完整`,
-  thread_saved: `XPie：这一串已${WHERE}。作者又续写时，打开这条帖子再点一次会补上`,
-  thread_rest: `XPie：把这一串还没有存的几条补在后面，${WHERE}`,
-  download: `XPie：下载这条帖子中还没有下载的媒体，${WHERE}`,
-};
 
 /** 这个网页现在知道的长文内容：只见过摘要；正开着这篇长文，却还没有读到全文；有全文。不是长文或没见过为 null。 */
 export type ArticleState = "summary" | "opened" | "full" | null;
@@ -177,16 +157,16 @@ const isLoaded = (thread: ThreadState): boolean => thread === "more" || thread =
 /** 整串按钮：只在详情页、读到至少两条之后有；已经存齐的没有。 */
 function threadButton(marks: Marks | null, thread: ThreadState): SaveButtonView["thread"] {
   if (!isLoaded(thread)) return null;
-  if (marks?.saved !== true || marks.thread_saved !== true) return { label: "存整串", title: TITLES.thread };
-  return marks.thread_partial === true ? { label: "补全整串", title: TITLES.thread_rest } : null;
+  if (marks?.saved !== true || marks.thread_saved !== true) return { label: t("saveThread"), title: t("titleThread") };
+  return marks.thread_partial === true ? { label: t("completeThread"), title: t("titleThreadRest") } : null;
 }
 
 function threadHint(marks: Marks | null, thread: ThreadState): string | null {
-  if (marks?.saved !== true || marks.thread_saved !== true) return thread === "more" ? "这一串还没有全部显示：点串尾的“显示回复”，再存整串" : null;
+  if (marks?.saved !== true || marks.thread_saved !== true) return thread === "more" ? t("hintThreadMore") : null;
   if (marks.thread_partial !== true) return null;
-  if (thread === "list") return "打开这条帖子，可以补全整串";
-  if (thread === "unread") return "还没有读到这一串；一直这样请刷新页面";
-  return thread === "more" ? "点串尾的“显示回复”，再点“补全整串”" : "之前没有存齐";
+  if (thread === "list") return t("hintThreadOpen");
+  if (thread === "unread") return t("hintThreadUnread");
+  return thread === "more" ? t("hintThreadRest") : t("hintThreadPart");
 }
 
 /** “存素材”按钮的文字、是否用“已存”的绿色、悬停说明，没有状态文字时旁边的提示，以及整串按钮。 */
@@ -195,20 +175,23 @@ export function saveButton(kind: "main" | "quote", marks: Marks | null, article:
   return { ...own, hint: own.hint ?? threadHint(marks, thread), thread: threadButton(marks, thread) };
 }
 
+/** 还没有存时主按钮的文字与悬停说明。 */
+const saveText = (kind: "main" | "quote"): { label: string; title: string } => (kind === "main" ? { label: t("saveMain"), title: t("titleMain") } : { label: t("saveQuote"), title: t("titleQuote") });
+
 /** 主按钮。长文只存了摘要时先说长文的：全文存好之后再说整串的。 */
 function ownButton(kind: "main" | "quote", marks: Marks | null, article: ArticleState): Omit<SaveButtonView, "thread"> {
-  if (marks === null || !marks.saved) return { label: LABELS[kind].save, saved: false, title: TITLES[kind], hint: null };
+  if (marks === null || !marks.saved) return { ...saveText(kind), saved: false, hint: null };
   if (!marks.article_partial) {
-    if (marks.thread_partial === true) return { label: THREAD_LABELS.partial, saved: false, title: TITLES.thread_partial, hint: null };
-    if (marks.thread_saved === true) return { label: THREAD_LABELS.saved, saved: true, title: TITLES.thread_saved, hint: null };
-    return { label: LABELS[kind].saved, saved: true, title: TITLES.saved, hint: null };
+    if (marks.thread_partial === true) return { label: t("savedPart"), saved: false, title: t("titleThreadPart"), hint: null };
+    if (marks.thread_saved === true) return { label: t("savedThread"), saved: true, title: t("titleThreadSaved"), hint: null };
+    return { label: t(kind === "main" ? "savedMain" : "savedQuote"), saved: true, title: t("titleSaved"), hint: null };
   }
-  if (article === "full") return { label: "存全文", saved: false, title: TITLES.full, hint: "之前只存了摘要" };
+  if (article === "full") return { label: t("saveFull"), saved: false, title: t("titleFull"), hint: t("hintSummaryBefore") };
   return {
-    label: SUMMARY_LABEL,
+    label: t("savedSummary"),
     saved: false,
-    title: article === "opened" ? TITLES.opened : TITLES.summary,
-    hint: article === "opened" ? "还没有读到全文；一直这样请刷新页面" : "打开长文，可以存全文",
+    title: t(article === "opened" ? "titleOpened" : "titleSummary"),
+    hint: t(article === "opened" ? "hintArticleUnread" : "hintArticleOpen"),
   };
 }
 
@@ -239,7 +222,7 @@ function createControls(doc: Document, postId: string, kind: "main" | "quote", s
     return button;
   };
   const logo = createLogo(doc);
-  const save = settings.show_save_button ? make("save", LABELS[kind].save, TITLES[kind]) : null;
+  const save = settings.show_save_button ? make("save", saveText(kind).label, saveText(kind).title) : null;
   let download: HTMLButtonElement | null = null;
   let whole: HTMLButtonElement | null = null;
   const marks = doc.createElement("span");
@@ -301,7 +284,7 @@ function createControls(doc: Document, postId: string, kind: "main" | "quote", s
             download = null;
           } else {
             if (download === null) {
-              download = make("download", label, TITLES.download);
+              download = make("download", label, t("titleDownload"));
               save.after(download);
             }
             download.textContent = label;
@@ -317,8 +300,8 @@ function createControls(doc: Document, postId: string, kind: "main" | "quote", s
         };
         if (kind === "main" && settings.show_marks) {
           if (m.saved && save === null) badge(...savedBadge(m));
-          if (m.translated) badge("译", "XPie：这条素材已有译文");
-          if (m.noted) badge("注", "XPie：这条素材有备注");
+          if (m.translated) badge(t("badgeTranslated"), t("titleTranslated"));
+          if (m.noted) badge(t("badgeNote"), t("titleNote"));
         }
         marks.replaceChildren(...badges);
         renderSave();
@@ -332,9 +315,9 @@ function createControls(doc: Document, postId: string, kind: "main" | "quote", s
 
 /** 没有按钮时的“已存”标记：文字与悬停说明。 */
 function savedBadge(m: Marks): [string, string] {
-  if (m.article_partial) return [SUMMARY_LABEL, TITLES.summary];
-  if (m.thread_partial === true) return [THREAD_LABELS.partial, TITLES.thread_partial];
-  return [m.thread_saved === true ? THREAD_LABELS.saved : LABELS.main.saved, `XPie：已${WHERE}`];
+  if (m.article_partial) return [t("savedSummary"), t("titleSummary")];
+  if (m.thread_partial === true) return [t("savedPart"), t("titleThreadPart")];
+  return [t(m.thread_saved === true ? "savedThread" : "savedMain"), t("titleBadgeSaved")];
 }
 
 export type PostButtonsDeps = {
