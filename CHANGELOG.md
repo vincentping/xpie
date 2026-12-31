@@ -4,7 +4,7 @@ English | [简体中文](CHANGELOG_zh.md)
 
 Versions are numbered `0.x.y`: y goes up for fixes, x for new features. Release notes for users come with each release.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-31)
 
 - Zoom the side panel: click inside it, then press Ctrl (Cmd on Mac) with +, - or 0.
 - The side panel no longer shows the short link X adds to the end of posts with images or videos.
