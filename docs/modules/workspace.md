@@ -2,7 +2,7 @@
 
 素材的写入、媒体下载与索引见 [materials.md](materials.md)。
 
-代码在 `src/lib/workspace/`。规则见 [架构 §5](../architecture.md#5-写入与恢复)、[契约](../../contracts/workspace/README.md)。管理页 `manager.html` 只在边栏中显示；每个浏览器窗口可以各开一个边栏，它们共用同一个目录句柄与同一把写入锁，只有持锁的那个写入。
+代码在 `src/lib/workspace/`。规则见 [架构 §5](../architecture.md#5-写入与恢复)、[契约](../../contracts/workspace/README_zh.md)。管理页 `manager.html` 只在边栏中显示；每个浏览器窗口可以各开一个边栏，它们共用同一个目录句柄与同一把写入锁，只有持锁的那个写入。
 
 ## 1. 数据流
 

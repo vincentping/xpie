@@ -1,48 +1,54 @@
-# XPie（X派）
+# XPie
 
-XPie 是给中文 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用的帖子，一键把原文、图片视频和 X 提供的中文译文存进自己电脑上的一个文件夹；浏览时，X 页面上标出哪些帖子存过，边栏里显示自己给正在看的人写的备注、和他的互动、存过的他的帖子。
+English | [简体中文](README_zh.md)
 
-- 数据只在自己的电脑上：没有账号，没有服务器，不上传，不统计。文件是普通的 JSON 和媒体文件，附[格式说明](contracts/workspace/README.md)。
-- 只做必须在 X 网页上做的事；不自动关注、点赞、转发、回复或发帖。
-- 需要电脑版 Chrome 122 或更新的版本，界面是中文。
+If the two versions differ, the English one applies.
 
-XPie 由个人开发，与 X 公司没有关系。
+XPie is a Chrome extension for people who create on X (Twitter). When you come across a useful post, one click saves its text, images, videos and the translation X provides (Chinese or English) to a folder on your own computer. As you browse, X pages show which posts you have saved, and the side panel shows your notes about the person you are viewing, your interactions with them, and the posts of theirs you have saved.
 
-## 状态
+- Your data stays on your own computer: no account, no server, no uploads, no analytics. The files are ordinary JSON and media files, and their [format is documented](contracts/workspace/README.md).
+- XPie only does what has to be done on X pages. It never follows, likes, reposts, replies or posts for you.
+- It needs desktop Chrome 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
 
-第一个试用版（0.1.0）还没有发布。功能见[版本记录](CHANGELOG.md)，用法见[试用说明](docs/trial_guide.md)，数据怎样处理见[隐私政策](docs/privacy_policy.md)，已经知道的问题见试用说明的[已知问题](docs/trial_guide.md#已知问题)。
+XPie is made by an individual developer and is not affiliated with X Corp.
 
-## 从源码构建
+## Status
 
-需要 Node 24 或更新的版本。
+The first trial version (0.1.0) has not been released yet. See the [changelog](CHANGELOG.md) for features, the [trial guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the trial guide for problems we know about.
+
+## Build from source
+
+You need Node 24 or later.
 
 ```bash
 npm ci
-npm run build      # 输出到 dist/
+npm run build      # output goes to dist/
 ```
 
-在 `chrome://extensions` 打开“开发者模式”，点“加载已解压的扩展程序”，选择 `dist/`。
+Open `chrome://extensions`, turn on “Developer mode”, click “Load unpacked” and choose `dist/`.
 
-## 文档
+## Documentation
 
-| 想知道 | 看 |
+| What you want to know | Where to look |
 | --- | --- |
-| 怎么安装、使用、备份，有哪些已知问题 | [试用说明](docs/trial_guide.md) |
-| 读取什么、存在哪里 | [隐私政策](docs/privacy_policy.md) |
-| 文件夹里的文件是什么格式 | [工作空间契约](contracts/workspace/README.md) |
-| 由哪些部分组成，哪些规则不能破 | [架构](docs/architecture.md) |
-| 某个模块现在怎样工作 | [模块文档](docs/modules/README.md) |
-| 怎么构建、加载、调试、测试、打包 | [操作手册](docs/operations.md) |
-| 测试怎么分层，测试数据怎么管 | [测试策略](docs/testing.md) |
-| 某个词是什么意思 | [术语表](docs/glossary.md) |
-| 每个版本有什么变化 | [版本记录](CHANGELOG.md) |
+| How to install, use and back up XPie, and its known issues | [Trial guide](docs/trial_guide.md) |
+| What it reads and where that is kept | [Privacy policy](docs/privacy_policy.md) |
+| The format of the files in the folder | [Workspace contract](contracts/workspace/README.md) |
+| What XPie is made of, and which rules must not be broken | [Architecture](docs/architecture.md) (Chinese) |
+| How a module works today | [Module docs](docs/modules/README.md) (Chinese) |
+| How to build, load, debug, test and package | [Operations](docs/operations.md) (Chinese) |
+| How tests are layered and test data is managed | [Testing](docs/testing.md) (Chinese) |
+| What a term means | [Glossary](docs/glossary.md) (Chinese) |
+| What changed in each version | [Changelog](CHANGELOG.md) |
 
-## 反馈
+The architecture, module docs, operations, testing and glossary documents are in Chinese only.
 
-- 问题与建议请开 Issue，或在 X 上私信 [@totoismi](https://x.com/totoismi)。
-- **Issue 是公开的**：不要贴自己的素材、备注、账号信息，或“导出调试数据”得到的文件。
-- 暂不接受 PR，有想法请先开 Issue。
+## Feedback
 
-## 许可证
+- For problems and suggestions, open an issue or send a direct message to [@totoismi](https://x.com/totoismi) on X.
+- **Issues are public.** Do not post your saved posts, notes or account details, or the file you get from “导出调试数据” (Export debug data, in development builds).
+- Pull requests are not accepted for now. If you have an idea, open an issue first.
 
-源码公开，使用 [MIT + No Capture License 1.1](LICENSE)：与 MIT 一样可以自由使用、修改、分发、出售，但不授权给许可证中定义的“Excluded Party”。它不是 OSI 认可的开源许可证。以 `LICENSE` 的原文为准。
+## License
+
+The source is public under the [MIT + No Capture License 1.1](LICENSE). As with MIT, you may use, modify, distribute and sell it, but no rights are granted to an “Excluded Party” as defined in the license. It is not an OSI-approved open source license. The text of `LICENSE` is what applies.

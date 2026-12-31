@@ -1,6 +1,6 @@
 # 用户：用户缓存、用户档案、互动记录与“用户”页
 
-规则见 [架构 §5、§5a](../architecture.md)、[契约 §5a、§6](../../contracts/workspace/README.md)。
+规则见 [架构 §5、§5a](../architecture.md)、[契约 §5a、§6](../../contracts/workspace/README_zh.md)。
 
 ## 1. 数据流
 

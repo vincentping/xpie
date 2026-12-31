@@ -1,6 +1,6 @@
 # 协作规则
 
-改代码或文档之前先读：[README](README.md) → [架构](docs/architecture.md) → 要改的[模块文档](docs/modules/README.md)。其他文档从 [README 的文档表](README.md#文档)找。
+改代码或文档之前先读：[README](README_zh.md) → [架构](docs/architecture.md) → 要改的[模块文档](docs/modules/README.md)。其他文档从 [README 的文档表](README_zh.md#文档)找。
 
 ## 硬规则
 
@@ -8,7 +8,7 @@
 
 1. **只做需要 X 网页的事**：脱离 X 也能做好的功能不做。
 2. **不做自动化运营**：不自动关注、取关、点赞、回复、转发、发帖，不在后台定时运行。
-3. **本地目录是权威数据源**：IndexedDB 只做索引和缓存，必须能从目录重建。工作空间格式以 [`contracts/workspace/`](contracts/workspace/README.md) 为准，变更先改契约，再改契约测试（`tests/contract/`），最后改实现。
+3. **本地目录是权威数据源**：IndexedDB 只做索引和缓存，必须能从目录重建。工作空间格式以 [`contracts/workspace/`](contracts/workspace/README_zh.md) 为准，变更先改契约，再改契约测试（`tests/contract/`），最后改实现。
 4. **工作空间只由扩展写入**：所有写入经过管理页（只在边栏中显示）；扩展不读不写工作空间以外的东西。
 5. **权限最小化**：不申请 `webRequest`、`tabs`、`cookies`、`<all_urls>`；不连接任何自有服务器。
 6. **自动化测试不访问真实 x.com**：用 fixtures 回放（[测试策略](docs/testing.md)）。
@@ -20,6 +20,7 @@
 
 - 文档、注释、提交信息用中文；命令、代码、字段名和英文原文保持原样。用语以[术语表](docs/glossary.md)为准。
 - 文档、目录、脚本与 TypeScript 文件名用下划线 `_`，不用连字符。外部已有的名字保持原样。
+- README、版本记录、试用说明、隐私政策与[工作空间契约](contracts/workspace/README_zh.md)有英文与中文（`_zh`）两份，内容相同，不一致时以英文为准；改了一份，同一个提交里改另一份。其他文档只有中文。
 - 每条规则只在一处完整定义，其他位置用链接引用。文档只写现状，不写怎么变成这样。
 - 改了行为，就在同一个提交里更新模块文档或操作手册。
 - 这个仓库是公开的，单独克隆就要能读懂：理由直接写成一句话，不引用仓库以外的编号、文档和本机路径。

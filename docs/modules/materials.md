@@ -1,6 +1,6 @@
 # 素材：收藏、写入、媒体下载与索引
 
-规则见 [架构 §4、§5、§5a](../architecture.md)、[契约 §2、§4、§4.1、§4.2](../../contracts/workspace/README.md)。代码分布在 `lib/store/`、`lib/messaging/`、`lib/workspace/`、`lib/ui/`，入口只负责接线。
+规则见 [架构 §4、§5、§5a](../architecture.md)、[契约 §2、§4、§4.1、§4.2](../../contracts/workspace/README_zh.md)。代码分布在 `lib/store/`、`lib/messaging/`、`lib/workspace/`、`lib/ui/`，入口只负责接线。
 
 ## 1. 数据流
 
@@ -116,7 +116,7 @@ page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang
 `host.updateNote`、`host.deleteMaterial`、`host.downloadMaterial`，文件操作在 `workspace/material_edit.ts`，界面见 §7。
 
 - 都在串行队列中执行，不经过待写队列；返回 `{ok: true}` 或 `{ok: false, code, reason}`，`reason` 可以直接显示。只有持锁的边栏能做；环境问题照常暂停（`environment`）。
-- **编辑**：`updateNote(postId, patch, expected?)`，只改给出的字段，先读 `note.json` 的最新内容。标签个数、标签与备注的长度上限见[契约 §4.1](../../contracts/workspace/README.md#41-字段级定义)。没有变化不写；被外部改动或无法识别时不写（`conflict`）。用户要用文件里的内容时调用 `acceptChange(<note.json 的路径>)`，它更新修改时间记录并重读这条素材。
+- **编辑**：`updateNote(postId, patch, expected?)`，只改给出的字段，先读 `note.json` 的最新内容。标签个数、标签与备注的长度上限见[契约 §4.1](../../contracts/workspace/README_zh.md#41-字段级定义)。没有变化不写；被外部改动或无法识别时不写（`conflict`）。用户要用文件里的内容时调用 `acceptChange(<note.json 的路径>)`，它更新修改时间记录并重读这条素材。
 - **编辑基线**：`expected` 是要改的字段在用户开始编辑时的值。在串行队列中读出文件后先比较（`noteDiffers`：没有 `note.json` 按空的标签与备注比较，备注的 `\r\n` 按 `\n` 比较），不同就是 `conflict`，不论有没有修改时间记录；修改时间检查照旧。文件里已经是要写的内容时直接算成功，不写也不比较（草稿写完、还没删去时关闭了边栏）。省略 `expected` 时取发起请求这一刻索引中的值，索引中没有这条素材时按 `missing` 拒绝，不会变成“允许覆盖”。
 - **删除**：先写完待写队列；有搁置的任务时拒绝；中止并等这条素材的下载停下，然后依次删媒体、`article.md`（`meta.json` 有 `article` 字段时才删）、`note.json`、`meta.json`、空目录。文件名中的帖子 ID（`mediaPostId`）不符的媒体不删，目录里有其他文件时保留目录。修改时间记录在删文件之前去掉，没删成时还原，所以中断后不会把自己删的文件报成“被外部删除”。没删完时素材仍列出，可以再删。网页上还显示着这条的下载进度时，发 `discarded`，显示“已放弃”。
 - **下载**：把没有下载、失败、文件不在的媒体改为待下载，按用户主动下载的上限（§4）排进下载队列。

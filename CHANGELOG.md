@@ -1,24 +1,28 @@
-# 版本记录
+# Changelog
 
-版本号 `0.x.y`：修复加 y，新功能加 x。给用户看的更新说明随发布页提供。
+English | [简体中文](CHANGELOG_zh.md)
 
-## 0.1.0（未发布）
+If the two versions differ, the English one applies.
 
-第一个试用版。需要 Chrome 122 或更新的版本。
+Versions are numbered `0.x.y`: y goes up for fixes, x for new features. Release notes for users come with each release.
 
-- 存素材：在 X 的帖子（含引用的帖子）上点“存素材”，把原文、作者、链接、图片、GIF 和 X 给出的译文（中文或英文）存进用户选的文件夹；视频在存好后点“下载视频”，也可以设为自动下载。
-- 串推：作者连续回复自己的一串，在详情页点“存整串”存成一条素材，在边栏里按顺序连着读。X 没有全部显示时写明可能不完整，点开“显示回复”后可以补全。
-- 长文（Article）：打开后存全文，写成 `article.md`；没打开过的只存摘要。
-- 素材页：搜索与筛选、列表与媒体墙、原文与译文、标签、备注、复制路径、删除。断网也能看。
-- 用户页：给 X 用户加标签和备注，跟随浏览显示正在看的人。
-- 互动记录：记下用户自己的点赞、回复、转发、引用和书签，可以关闭。
-- X 页面上显示已存、有译文、有备注等标记，可以关闭。
-- 存引用别人的帖子时，把被引用帖子的作者、时间与文字一起存下；正文中的短链接显示成真实网址，点开的就是它。
-- 备注边写边留草稿：写完马上关掉边栏也不丢，下次打开自动写进文件；文件被别的程序改过时不覆盖。
-- 换成备份的文件夹后可以照常使用，不会把备份里的文件都报成“被改动”。
-- 存不进去时当场说明原因；互动快积满时工具栏图标上有提醒，漏记了会写明多少条、从什么时候开始。
-- 反馈方式：在 X 上私信 @totoismi。
-- 设置、外观、诊断信息导出。
-- 界面有简体中文与英文，默认跟随浏览器，可以在设置中切换。
-- 工作空间格式定稿为 `schema_version` 1：开发期的版本 0 不再打开，不迁移。以后的版本新增的字段，这一版会原样保留。
-- 只读取现有功能用到的数据：不读取关注与粉丝列表；选好文件夹之前不缓存浏览过的帖子与用户。
+## 0.1.0 (unreleased)
+
+The first trial version. Needs Chrome 122 or later.
+
+- Saving posts: click “Save post” on a post on X (or “Save quoted post” on the one it quotes) to save its text, author, link, images, GIFs and the translation X provides (Chinese or English) to a folder the user chose. For videos, click “Download video” after saving, or turn on automatic downloads.
+- Threads: when an author keeps replying to themselves, click “Save thread” on the post's own page to save the whole series as one item and read it in order in the side panel. If X has not shown all of it, XPie says it may be incomplete; click “Show replies” and complete it.
+- Articles: open an article to save its full text as `article.md`. If it has not been opened, only the summary is saved.
+- Library page: search and filters, list and media wall, original text and translation, tags, notes, copying paths, deleting. Works offline.
+- People page: add tags and notes to X users; it follows your browsing and shows the person you are viewing.
+- Interaction history: records the user's own likes, replies, reposts, quotes and bookmarks. Can be turned off.
+- Marks on X pages for posts that are saved, are translated or have a note. Can be turned off.
+- Saving a post that quotes another also saves the quoted post's author, time and text. Short links in the text are shown as, and open, the real addresses.
+- Notes are kept as drafts while you type: closing the side panel right after writing loses nothing, and the draft is written to the file the next time it opens. If another program changed the file, it is not overwritten.
+- After switching to a backup of the folder, XPie works as usual and does not report every file in the backup as changed.
+- When something can't be saved, XPie says why on the spot. When too many interactions are waiting, the toolbar icon shows a reminder; if any were missed, XPie says how many and since when.
+- Feedback: send a direct message to @totoismi on X.
+- Settings, appearance and diagnostics export.
+- The interface comes in English and Simplified Chinese. It follows the browser by default and can be changed in the settings.
+- The workspace format is final as `schema_version` 1. Version 0, used during development, can no longer be opened and is not migrated. Fields added by later versions are kept as they are by this one.
+- Only data needed by existing features is read: follower and following lists are not read, and posts and users you browse are not cached until a folder is chosen.

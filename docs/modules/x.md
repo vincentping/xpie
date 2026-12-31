@@ -20,7 +20,7 @@
 | DeleteRetweet | `data.unretweet.source_tweet_results.result.rest_id` | `unrepost`；`post_id` 取这个原帖 ID |
 | CreateTweet | `data.create_tweet.tweet_results.result` 是帖子对象（可包在 `TweetWithVisibilityResults` 中） | 有 `in_reply_to_status_id_str` 记 `reply`，有引用（`quoted_status_id_str` 或 `quoted_status_result`）记 `quote`，两者都有就记两条；`record_id` 为 `reply_<新帖 ID>`、`quote_<新帖 ID>`，`at` 取新帖的 `created_at`。普通发帖不是互动，确认成功但不产生记录 |
 
-`post_id` 是被互动的帖子；`created_post_id` 是回复、引用、转发产生的自己的帖子 ID，其他类型为 `null`。点赞、加书签与三种取消没有自然键，`record_id` 为 `类型_帖子ID_毫秒`（看到响应的时间），在记录生成时确定。写进文件的字段见 [契约 §6](../../contracts/workspace/README.md)。
+`post_id` 是被互动的帖子；`created_post_id` 是回复、引用、转发产生的自己的帖子 ID，其他类型为 `null`。点赞、加书签与三种取消没有自然键，`record_id` 为 `类型_帖子ID_毫秒`（看到响应的时间），在记录生成时确定。写进文件的字段见 [契约 §6](../../contracts/workspace/README_zh.md)。
 
 `parseCreatedPost(responseBody)` 从 CreateTweet 的响应取自己写的正文与被回复的人，供互动日志使用（[users.md](users.md) §3）。
 
@@ -107,7 +107,7 @@ GraphQL 列表通道的纯函数：
 
 ## article.ts
 
-帖子对象的 `article` 解析成 `XArticle`（类型见源码）。上限见[契约 §4.2](../../contracts/workspace/README.md)。X 的正文是 Draft.js 的 `blocks` 与 `entityMap`：
+帖子对象的 `article` 解析成 `XArticle`（类型见源码）。上限见[契约 §4.2](../../contracts/workspace/README_zh.md)。X 的正文是 Draft.js 的 `blocks` 与 `entityMap`：
 
 | X 的数据 | 解析为 |
 | --- | --- |

@@ -1,6 +1,6 @@
 # 工作空间 fixtures
 
-全部是构造的数据（ID、handle 为测试值），格式以 [工作空间契约](../../../contracts/workspace/README.md) 为准；契约变了，这里同步修改。
+全部是构造的数据（ID、handle 为测试值），格式以 [工作空间契约](../../../contracts/workspace/README_zh.md) 为准；契约变了，这里同步修改。
 
 | 目录 | 用途 |
 | --- | --- |

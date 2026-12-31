@@ -1,174 +1,181 @@
-# XPie（X派）试用说明
+# XPie Trial Guide
 
-适用版本：0.1.0
+English | [简体中文](trial_guide_zh.md)
 
-XPie 是 Chrome 浏览器边栏里的小工具，做两件事：
+If the two versions differ, the English one applies.
 
-- **存帖子**：把 X 上有用的帖子存进你自己电脑上的文件夹。原文、中文译文、图片和视频都在，可以加标签、写备注、随时搜索，断网也能看。
-- **记住人**：给 X 上的人写备注，记下你和他们的互动。打开某人的主页或帖子，边栏就显示你写过什么、和他聊过什么。
+For version: 0.1.0
 
-数据只在你的电脑上，不上传。详见【待填：隐私政策链接】。
+XPie is a small tool in Chrome's side panel. It does two things:
 
-## 使用前先看
+- **Saves posts**: save useful posts from X to a folder on your own computer, with their text, translation, images and videos. Add tags, write notes and search them anytime, even offline.
+- **Remembers people**: write notes about people on X and keep a record of your interactions with them. Open someone's profile or post, and the side panel shows what you wrote about them and what you have talked about.
 
-- **需要**：电脑版 Chrome 122 或更新的版本。在 Windows 上测试过。【待填：Edge、macOS 的验证结果】
-- **不会替你操作 X**：XPie 不会自动点赞、关注、转发或发帖，也不会额外向 X 请求帖子。不过，X 对第三方扩展没有承诺，我们不能保证使用扩展完全没有账号风险。
-- **这是试用版**：X 改版后，部分功能可能暂时失效。已经存进文件夹的内容不受影响。
+Your data stays on your computer and is not uploaded. See the [privacy policy](privacy_policy.md).
 
-## 安装
+## Before you start
 
-### 用压缩包安装
+- **What you need**: desktop Chrome 122 or later. Tested on Windows; not yet verified on Edge or macOS.
+- **Interface language**: follows your browser's language by default. You can also choose 简体中文 or English for “语言 / Language” under “Settings → Appearance”. X pages that are already open change when you return to them.
+- **It does not act on X for you**: XPie never likes, follows, reposts or posts on its own, and does not request extra posts from X. However, X makes no promises about third-party extensions, so we can't guarantee that using one carries no risk at all for your account.
+- **This is a trial version**: when X changes its site, some features may stop working for a while. What is already saved in your folder is not affected.
 
-1. 新建一个文件夹放 XPie 程序，例如 `XPie程序`，把压缩包解压到里面。**安装后不要移动或删除它**，否则 XPie 会失效。
-2. 在 Chrome 地址栏输入 `chrome://extensions`，按回车。
-3. 打开右上角的“开发者模式”。
-4. 点“加载已解压的扩展程序”，选择刚才解压的文件夹（里面能看到 `manifest.json`）。
-5. 点工具栏的拼图图标，把 XPie 固定到工具栏。
-6. **刷新已经打开的 X 页面。**
+## Install
 
-### 从 Chrome 商店安装
+### From a zip file
 
-【待填：审核通过后补上链接】打开链接，点“添加至 Chrome”，然后刷新已经打开的 X 页面。
+1. Create a folder for the XPie program, for example `XPie app`, and unzip the file into it. **Do not move or delete this folder after installing**, or XPie will stop working.
+2. Type `chrome://extensions` in Chrome's address bar and press Enter.
+3. Turn on “Developer mode” in the top right corner.
+4. Click “Load unpacked” and choose the folder you just unzipped into (you can see `manifest.json` in it).
+5. Click the puzzle icon in the toolbar and pin XPie.
+6. **Reload any X pages that are already open.**
 
-## 第一次使用
+### From the Chrome Web Store
 
-1. 打开 x.com 并登录，点工具栏的 XPie 图标，右侧会出现边栏。
-2. 点“选择文件夹”，**新建一个空文件夹**专门给 XPie 用，例如 `XPie素材`。不要选放程序的那个文件夹。
-3. 浏览器询问时，允许 XPie 修改文件。
-4. 点“开始使用”，再刷新一次 X 页面。
+Not available yet. Once it is, open the store link, click “Add to Chrome”, then reload any X pages that are already open.
 
-选好文件夹之后，XPie 会自动记下你自己的点赞、回复、转发、引用和加书签。不想记的话，在设置中关掉“记录我的互动”。
+## First use
 
-以后重启浏览器，如果边栏提示“需要重新授权”，点“恢复授权”。浏览器让你选择时，选每次访问都允许，以后就不用再点。
+1. Open x.com and log in, then click the XPie icon in the toolbar. The side panel appears on the right.
+2. Click “Choose folder” and **create a new, empty folder** just for XPie, for example `XPie library`. Do not choose the folder that holds the program.
+3. When the browser asks, allow XPie to edit files.
+4. Click “Get started”, then reload the X page once more.
 
-**文件夹放在哪里**
+Once you have chosen a folder, XPie automatically records your own likes, replies, reposts, quotes and bookmarks. If you don't want this, turn off “Record my interactions” in the settings.
 
-- 不要放在 OneDrive、iCloud、Dropbox、坚果云等同步盘里，同步可能和 XPie 同时改文件。
-- Windows 的“桌面”和“文档”可能已经由 OneDrive 同步。拿不准时，放在其他位置，例如 `D:\XPie素材`。
+After restarting the browser, if the side panel says that XPie needs your permission again, click “Restore access”. When the browser gives you a choice, choose to allow it on every visit, and you won't have to do this again.
 
-## 日常使用
+**Where to put the folder**
 
-### 存素材
+- Do not put it in a synced location such as OneDrive, iCloud, Dropbox or Nutstore. Syncing may change files at the same time as XPie.
+- On Windows, “Desktop” and “Documents” may already be synced by OneDrive. If you are not sure, put it somewhere else, for example `D:\XPie library`.
 
-帖子下面会多出一个带 XPie 标识的按钮“存素材”。点一下，原文、译文和图片就存进你的文件夹，10 MB 以内的 GIF 也会一起下载。
+## Everyday use
 
-- **视频默认不下载。** 存好之后，旁边会出现“下载视频”，需要时再点。想每次都自动下载，在设置中打开“存素材时自动下载视频”。
-- 引用了别人帖子的，被引用那条的作者和文字会一起存下，图片和视频不会。那条帖子带图片或视频时，引用的卡片下面有“存引用帖”，点它可以把那条单独存成素材。
-- 单个文件超过 500 MB 时不会下载。
-- **长文（Article）请先点开再存**，这样标题、正文和插图都会保存。在首页或搜索结果里直接存，只有标题、摘要和封面，按钮会变成“已存摘要”；打开长文后点“存全文”就能补全。
-- **连续几条的串推可以一次存下。** 作者接连回复自己、连成一串的帖子，点开第一条，旁边会有“存整串”，整串存成一条素材，在边栏里按顺序连着读。串很长时，X 一开始不会全部显示：点串尾的“显示回复”，再点“存整串”。先存了一部分也没关系，按钮会变成“补全整串”，再点一次，新的几条接在后面。
-- **存素材时请打开边栏。** 边栏关着时会先排队，下次打开边栏再写进文件夹。
+### Saving posts
 
-**和 X 的书签有什么不同？** X 的书签只是在 X 上记下这条帖子，原帖删除后就看不到了。“存素材”把内容存到你自己的电脑上，原帖删除后还在。两者互不影响：点书签不会存素材，存素材也不会加书签。点书签时，XPie 只在互动记录里记一笔，见下面的“记住人”。
+A new button with the XPie logo, “Save post”, appears under each post. Click it, and the text, translation and images are saved to your folder, along with GIFs up to 10 MB.
 
-### 查找和整理
+- **Videos are not downloaded by default.** After saving, “Download video” appears next to the button; click it when you need the video. To download videos every time, turn on “Download videos automatically when saving” in the settings.
+- If a post quotes someone else's, the quoted author and text are saved with it, but not the images and videos. When the quoted post has images or videos, “Save quoted post” appears under the quoted card; click it to save that post as an item of its own.
+- Single files over 500 MB are not downloaded.
+- **Open an article before saving it**, so that the title, text and images are all saved. If you save it straight from the home timeline or search results, you only get the title, summary and cover, and the button changes to “Summary saved”. Open the article and click “Save full article” to complete it.
+- **A thread can be saved in one go.** When an author keeps replying to themselves in a row, open the first post and you will see “Save thread”. The whole thread is saved as one item that you can read in order in the side panel. X does not show all of a long thread at first: click “Show replies” at the end of the thread, then click “Save thread”. It is fine to have saved only part of it: the button changes to “Complete thread”; click it again and the new posts are added at the end.
+- **Keep the side panel open while saving.** When it is closed, posts wait in a queue and are written to your folder the next time you open it.
 
-- 在边栏里可以搜索正文、译文、标签、备注和作者，也可以只看图片、GIF 或视频。
-- 点开一条素材，可以看原文和译文、加标签、写备注。标签输入后要按回车，备注会自动保存。
-- 拖动边栏的边线可以加宽，加宽后列表和详情会并排显示。
-- 不要直接修改文件夹里的文件。要剪辑图片或视频，先复制到别的地方。
-- 想把存下的视频或图片发到 X 上：在边栏点开这条素材，点媒体旁的“复制路径”；在 X 上点上传，在弹出的窗口中进入你的素材文件夹（第二次起通常已经在这里），把路径粘贴到“文件名”框，按回车，就选中了这个文件。（Windows 已验证；Mac 上按 Cmd+Shift+G 再粘贴，【待填：macOS 结果】。）
+**How is this different from X bookmarks?** A bookmark only marks the post on X. If the original is deleted, you can't see it any more. “Save post” keeps the content on your own computer, so it stays even if the original is deleted. The two don't affect each other: bookmarking does not save the post, and saving does not add a bookmark. When you bookmark a post, XPie only adds a line to your interaction history; see “Remembering people” below.
 
-### 记住人
+### Finding and organizing
 
-点边栏右侧的“用户”。
+- In the side panel you can search text, translations, tags, notes and authors, or show only images, GIFs or videos.
+- Click a saved post to see its text and translation, add tags and write a note. Press Enter after typing a tag; notes save automatically.
+- Drag the edge of the side panel to make it wider. When it is wide enough, the list and details appear side by side.
+- Do not edit the files in the folder directly. To edit an image or video, copy it somewhere else first.
+- To post a saved video or image on X: open the saved post in the side panel and click “Copy path” next to the media. On X, click to upload, go to your XPie folder in the window that opens (from the second time on, it is usually already there), paste the path into the “File name” box and press Enter. The file is now selected. (Verified on Windows. On a Mac you can try pressing Cmd+Shift+G and then pasting; this has not been verified.)
 
-- **打开某人的主页或帖子**，边栏会直接显示他：你给他写的标签和备注、你和他的互动、你存过的他的帖子。点进一条回复时，显示写回复的人。
-- **写标签和备注**：标签输入后要按回车，备注会自动保存。对方看不到你写的内容。
-- **找人**：在搜索框里输入名称、标签或备注。在首页时，下面会列出“互动过的”和“有备注的”人；正在看某个人时，点“全部用户”也能看到。
+### Remembering people
 
-**互动记录记什么**
+Click “People” in the side panel.
 
-- 只记你自己做的：点赞、回复、转发、引用、加书签。回复和引用会连同你写的文字一起记下。取消点赞、转发或书签后，边栏里不再显示那一条，但文件夹里的记录还在。在 X 上删掉自己的回复，已经记下的也不会跟着删除。
-- 不记别人对你做的，也不记关注、私信和你发的普通帖子。
-- 只记安装之后、在这个浏览器里做的。以前的互动，以及你在手机上做的，都没有。
-- 边栏关着时也会记，下次打开边栏再写进文件夹。攒得太多时，工具栏的 XPie 图标上会出现标记，打开边栏就好；一直不打开，后面的会记不下来。
-- 不想记的话，在设置中关掉“记录我的互动”。已经记下的不会删除。
+- **Open someone's profile or post**, and the side panel shows them right away: the tags and note you wrote about them, your interactions with them, and the posts of theirs you have saved. When you open a reply, it shows the person who wrote the reply.
+- **Write tags and notes**: press Enter after typing a tag; notes save automatically. The other person can't see what you write.
+- **Find people**: type a name, tag or note in the search box. On the home timeline, people under “Interacted” and “With notes” are listed below; while you are viewing someone, click “Everyone” to see them.
 
-### 中文译文
+**What interaction history records**
 
-译文来自 X 自己的翻译，XPie 不另外翻译。X 没有提供译文时，只保存原文。
+- Only what you do yourself: likes, replies, reposts, quotes and bookmarks. Replies and quotes are recorded together with the text you wrote. After you undo a like, repost or bookmark, the side panel no longer shows that entry, but the record stays in your folder. If you delete a reply of yours on X, what was already recorded is not deleted.
+- Not what others do to you, and not follows, direct messages or the ordinary posts you publish.
+- Only what you do after installing XPie, in this browser. Earlier interactions, and those on your phone, are not included.
+- Interactions are also recorded while the side panel is closed, and written to your folder the next time you open it. When too many are waiting, a mark appears on the XPie icon in the toolbar; just open the side panel. If you never open it, later interactions can't be recorded.
+- If you don't want this, turn off “Record my interactions” in the settings. What is already recorded is not deleted.
 
-**帖子没有自动翻译？** 点进这条帖子，点 X 自己的翻译按钮，看到中文后再点“存素材”，译文会一起保存。已经存过的帖子，翻译后再点一次“已存素材”就能补上。注意：
+### Translations
 
-- 首页上通常没有翻译按钮，要点进帖子才有；X 的界面语言也要先设为中文；
-- 存上译文后，按钮旁会出现“译”标记。偶尔会没存上，日语帖遇到过，原文和图片不受影响。
+Translations come from X itself; XPie does not translate anything. When X provides a Chinese or English translation, it is saved with the post. Translations into other languages are not saved, and if X provides no translation, only the original text is saved.
 
-**英语帖子都没有自动翻译？** 通常是因为 X 的“应用和帖子语言”里勾选了英语。想让 X 自动翻译，可以在 X 的设置中先勾选简体中文，再去掉英语。注意：
+X decides whether the translation is in Chinese or English: Chinese if X's display language is Chinese, English if it is English. XPie's own interface language makes no difference. Each saved post has only one translation, and one that is already saved is not replaced by a later one.
 
-- 改完可能要等几分钟，刷新页面后才有译文；
-- X 的界面语言可能会一起变成中文。
+**A post is not translated automatically?** Open the post, click X's own translate button, and click “Save post” once you see the translation. The translation is saved with it. If the post is already saved, click “Saved” again after translating to add the translation. Note:
 
-### X 页面上的标记
+- The home timeline usually has no translate button; you have to open the post. To get Chinese translations, X's display language also has to be set to Chinese first.
+- Once a translation is saved, a “Translated” mark appears next to the button. Occasionally a translation is not saved; we have seen this with a Japanese post. The text and images are not affected.
 
-已经存过、有译文或有备注的帖子会显示标记。X 的网页程序在技术上能读到这些标记，但读不到标签和备注的内容。不想显示的话，可以在设置中关掉；关掉后刷新页面，“已存素材”和“下载视频”也不再显示，视频可以在边栏里下载。
+**English posts are never translated into Chinese automatically?** This is usually because English is ticked in X's own language settings, in the list of languages for apps and posts. To have X translate them automatically, tick Simplified Chinese there first, then untick English. Note:
 
-## 备份和换电脑
+- It may take a few minutes to work, and you need to reload the page before translations appear.
+- X's display language may change to Chinese as well.
 
-素材、用户备注和互动记录都在你选的文件夹里，**复制整个文件夹就是备份**。建议定期复制到移动硬盘等地方。
+### Marks on X pages
 
-换电脑：
+Posts that are saved, are translated or have a note show marks. X's page code is technically able to read these marks, but not the content of your tags and notes. If you don't want them, turn them off in the settings. After that, once you reload the page, “Saved” and “Download video” are no longer shown either; you can download videos from the side panel.
 
-1. 在旧电脑上打开边栏，确认设置中的“等待写入”是 0 条，然后关掉浏览器。
-2. 把整个素材文件夹复制到新电脑。
-3. 在新电脑上安装 XPie，点“选择文件夹”，选中复制过来的文件夹。素材、标签、备注、互动记录和设置都会回来。
+## Backing up and changing computers
 
-同一个文件夹同时只能在一台电脑的一个浏览器里使用。
+Your saved posts, notes about people and interaction history are all in the folder you chose, so **copying the whole folder is a backup**. We suggest copying it to an external drive or similar from time to time.
 
-用备份恢复：在设置中点“更换文件夹”，选中备份的那个文件夹。备份之后才存的内容不在里面，恢复前先留好原来的文件夹。
+To move to a new computer:
 
-## 更新
+1. On the old computer, open the side panel, check that “Waiting to be written” in the settings is 0, then close the browser.
+2. Copy the whole XPie folder to the new computer.
+3. Install XPie on the new computer, click “Choose folder” and choose the folder you copied. Your saved posts, tags, notes, interaction history and settings all come back.
 
-### 压缩包版
+A folder can be used in only one browser on one computer at a time.
 
-1. 确认设置中的“等待写入”是 0 条。
-2. 清空原来的程序文件夹，把新压缩包解压到**同一个文件夹**。不要动素材文件夹。
-3. 在 `chrome://extensions` 点 XPie 卡片上的刷新按钮。
-4. 刷新已经打开的 X 页面。
+To restore a backup: click “Change folder” in the settings and choose the backup folder. Anything saved after the backup is not in it, so keep your original folder before restoring.
 
-**不要先移除再安装**：移除会清掉还没写进文件夹的素材和互动记录，也要重新选择文件夹。
+## Updating
 
-### 从压缩包版换到商店版
+### Zip version
 
-1. 确认“等待写入”是 0 条。
-2. 在 `chrome://extensions` 移除压缩包版。
-3. 从商店安装，选择原来的素材文件夹。
+1. Check that “Waiting to be written” in the settings is 0.
+2. Empty the program folder and unzip the new file into **the same folder**. Do not touch your XPie library folder.
+3. At `chrome://extensions`, click the reload button on the XPie card.
+4. Reload any X pages that are already open.
 
-**两个版本不要同时启用**，否则会同时写一个文件夹。商店版以后会自动更新。
+**Do not remove XPie and install it again**: removing it deletes saved posts and interactions that are not in the folder yet, and you would have to choose the folder again.
 
-## 常见问题
+### Moving from the zip version to the store version
 
-| 情况 | 怎么办 |
+1. Check that “Waiting to be written” is 0.
+2. Remove the zip version at `chrome://extensions`.
+3. Install from the store and choose your existing XPie library folder.
+
+**Do not enable both versions at the same time**, or they will both write to the same folder. The store version updates itself from then on.
+
+## Common questions
+
+| What you see | What to do |
 | --- | --- |
-| 没有“存整串” | 要点开这一串的第一条才有，首页和搜索结果里没有；还是没有就刷新页面 |
-| 帖子下面没有按钮 | 刷新 X 页面；看看设置中的“显示‘存素材’按钮”是否打开 |
-| 提示“请刷新页面后再存” | 刷新 X 页面，再点一次 |
-| 一直显示“排队中” | 打开边栏，按提示处理 |
-| “用户”页一直显示“正在读取” | 刷新 X 页面 |
-| 点赞或回复后没有记录 | 看看设置中的“记录我的互动”是否打开；刷新 X 页面后，再做的互动才会记下 |
-| 提示文件夹不见了 | 把文件夹放回原处，或重新选择它 |
-| 边栏提示只能查看 | 另一个窗口的 XPie 正在写入。关掉那个窗口的边栏即可 |
-| 提示“文件被外部改动” | 有别的程序改过文件夹里的文件。XPie 不会覆盖它。在设置的“外部改动”里确认后点“知道了”，之后才会继续写这个文件 |
-| X 改版后不能存素材 | 告诉我们，并附上诊断信息 |
+| No “Save thread” | It only appears when you open the first post of the thread, not on the home timeline or in search results. If it is still missing, reload the page |
+| No button under posts | Reload the X page, and check that “Show the “Save post” button” is on in the settings |
+| A message says “Reload the page and save again” | Reload the X page and click again |
+| It keeps showing “Queued” | Open the side panel and follow what it says |
+| The “People” page keeps showing “Loading…” | Reload the X page |
+| Nothing is recorded after a like or reply | Check that “Record my interactions” is on in the settings. Interactions are recorded only from when you reload the X page |
+| A message says the folder is gone | Put the folder back, or choose it again |
+| The side panel says it is view-only | XPie is saving from another window. Close the side panel in that window |
+| A message says “Files changed outside XPie” | Another program changed files in the folder. XPie will not overwrite them. Check them under “Changes made outside XPie” in the settings and click “Got it”; only then does XPie write to those files again |
+| Posts can't be saved after X changes its site | Tell us, and include diagnostics |
 
-## 已知问题
+## Known issues
 
-**点了 X 的翻译按钮，存素材后没有译文。** 偶尔会出现，目前只在一条日语帖上遇到过，原因还没有查明。原文和图片不受影响。看“已存素材”旁有没有“译”标记：没有就是译文没存上。可以刷新页面，重新点翻译，等中文出现后再点一次“已存素材”；这个办法不保证有效。
+**After clicking X's translate button, the saved post has no translation.** This happens occasionally. So far we have seen it with only one Japanese post, and the cause is not known yet. The text and images are not affected. Look for the “Translated” mark next to “Saved”: if it is not there, the translation was not saved. Try reloading the page, translating again, and clicking “Saved” again once the translation appears. This is not guaranteed to work.
 
-**整串一直显示“已存部分”，再点“补全整串”也没有变化。** 有两种情况，已经存下的内容都不受影响：
+**A thread keeps showing “Partly saved”, and clicking “Complete thread” changes nothing.** There are two cases. What is already saved is not affected in either:
 
-- **没有从第一条打开。** 从串尾那一条打开时，XPie 看不出后面还有没有，会提示点“显示回复”，页面上却没有这个按钮。点开第一条，再点“补全整串”。
-- **这一串太长。** 一串最多存 200 条、400 个图片和视频；每条都是几千字长帖的，能存的条数更少。超出的部分存不进来，要的话在 X 上点开那几条，单独点“存素材”。
+- **You did not open it from the first post.** When you open the last post of a thread, XPie can't tell whether more follows and tells you to click “Show replies”, but the page has no such button. Open the first post, then click “Complete thread”.
+- **The thread is too long.** A thread can have up to 200 posts and 400 images and videos, and fewer posts if each is several thousand characters long. The rest can't be saved with it. If you want those posts, open them on X and click “Save post” on each.
 
-## 反馈
+## Feedback
 
-在 X 上私信 [@totoismi](https://x.com/totoismi)。
+Send a direct message to [@totoismi](https://x.com/totoismi) on X.
 
-请尽量说明：做了什么、看到了什么、希望是什么样。遇到错误时，在“设置 → 诊断信息”中导出文件一起发来。它不含帖子、备注、账号和文件夹名称，发送前可以查看全文。
+Please tell us what you did, what you saw and what you expected. If there was an error, export a file under “Settings → Diagnostics” and send it along. It does not contain posts, notes, accounts or folder names, and you can view its full text before sending.
 
-截图时请留意里面有没有别人的帖子、你的私人备注或互动记录。
+If you take screenshots, check them for other people's posts, your private notes and your interaction history.
 
-## 不再使用
+## If you stop using XPie
 
-1. 在 `chrome://extensions` 移除 XPie，浏览器里的数据会一起删除。
-2. 素材文件夹**不会**被删除，要不要留由你决定。里面除了素材，还有你的用户备注和互动记录。文件是普通的文字、图片和视频，没有 XPie 也能打开。
+1. Remove XPie at `chrome://extensions`. Its data in the browser is deleted with it.
+2. Your XPie library folder is **not** deleted; whether to keep it is up to you. Besides saved posts, it holds your notes about people and your interaction history. The files are ordinary text, images and videos, and you can open them without XPie.

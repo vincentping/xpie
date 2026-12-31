@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | 单元测试 | 函数与模块：解析、归一化、同步算法、索引 | 与源码同目录 `*.test.ts` | `node:test` |
 | 解析回归测试 | 用真实 X 响应（脱敏）验证解析结果 | `tests/parsing/` | `node:test` |
-| 契约测试 | 扩展写出的文件符合 [工作空间契约](../contracts/workspace/README.md) | `tests/contract/` | `node:test` + 自写校验 |
+| 契约测试 | 扩展写出的文件符合 [工作空间契约](../contracts/workspace/README_zh.md) | `tests/contract/` | `node:test` + 自写校验 |
 | 验收测试 | 每个功能对用户承诺的行为，以及权限、依赖、构建产物的限制 | `tests/acceptance/` | `node:test` |
 | 端到端测试 | 加载扩展，在回放 fixtures 的假 x.com 上验证完整流程 | `tests/e2e/` | Playwright |
 | 问题复现测试 | 用户报告的 bug：修复前先写出能复现的测试 | 按所属层放入上述目录 | 同所属层 |

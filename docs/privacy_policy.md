@@ -1,96 +1,100 @@
-# XPie（X派）隐私政策
+# XPie Privacy Policy
 
-生效日期：【待填：发布日期】。适用于 XPie 0.1.0 及以后的版本。
+English | [简体中文](privacy_policy_zh.md)
 
-XPie 是一个 Chrome 扩展，帮你把 X（Twitter）上有用的帖子保存到自己电脑上的文件夹，并记下你给 X 用户写的备注和你与他们的互动。它由个人开发者制作，与 X 公司没有关系。
+If the two versions differ, the English one applies.
 
-**简单说：你的数据只在你自己的电脑上。XPie 没有服务器，不上传你的数据，也不统计你怎么使用。**
+Effective date: 【to be filled in: release date】. Applies to XPie 0.1.0 and later.
 
-## XPie 读取什么
+XPie is a Chrome extension that helps you save useful posts from X (Twitter) to a folder on your own computer, and keeps your notes about people on X and your interactions with them. It is made by an individual developer and is not affiliated with X Corp.
 
-你在 x.com 上浏览时，XPie 会读取网页已经收到的内容：
+**In short: your data stays on your own computer. XPie has no server, does not upload your data, and does not track how you use it.**
 
-- 帖子：正文（包括你打开过的长文）、X 提供的中文译文、发布时间、图片和视频的地址，以及回复、引用的是哪条帖子；
-- 你点 X 的翻译按钮时，X 返回的译文，以及它属于哪条帖子；
-- 账号的公开资料：账号 ID、用户名、显示名称、关注数和粉丝数。
+## What XPie reads
 
-这些内容来自你浏览的首页、帖子、个人主页、搜索结果、书签和列表。选好保存文件夹之后，XPie 才开始在浏览器里临时保存看过的帖子和用户。
+While you browse x.com, XPie reads content the page has already received:
 
-**你自己的互动。** 你在 X 上点赞、回复、转发、引用、加书签，或取消点赞、转发、书签时，XPie 会读取这次操作的内容和结果，在 X 确认成功后记下：
+- Posts: the text (including articles you have opened), the translation X provides (Chinese or English), the time posted, the addresses of images and videos, and which post it replies to or quotes;
+- When you click X's translate button, the translation X returns and which post it belongs to;
+- Public account information: account ID, username, display name, and the numbers of following and followers.
 
-- 做了什么、时间，以及是哪条帖子；
-- 对方的账号 ID 和用户名，对方帖子的开头（最多 200 字，长文是标题）；
-- 回复和引用时，你自己写的文字；
-- 你当时登录的用户名（从 X 页面左侧的“个人资料”链接得到）。
+This comes from the home timeline, posts, profiles, search results, bookmarks and lists you browse. XPie starts keeping the posts and people you have seen temporarily in the browser only after you choose a folder to save to.
 
-取消点赞、转发或书签时，边栏不再显示原来那条，但文件夹里两条记录都会保留。你在 X 上删掉自己的回复，已经记下的内容也不会跟着删除。
+**Your own interactions.** When you like, reply, repost, quote or bookmark on X, or undo a like, repost or bookmark, XPie reads the content and result of that action. Once X confirms it, XPie records:
 
-互动记录默认打开，选好文件夹之后才开始，可以随时在设置中关闭。只记录你自己做的，不记录别人对你做的。
+- what you did, when, and on which post;
+- the other person's account ID and username, and the start of their post (up to 200 characters; for an article, its title);
+- for replies and quotes, the text you wrote;
+- the username you were signed in with (taken from the “Profile” link on the left of the X page).
 
-**你正在看谁。** 边栏打开时，XPie 会查看当前标签页的网址，认出你正在看哪个用户的主页或帖子，用来显示你给他写的备注。XPie 只能看到 X 的网址（包括单独打开的 X 图片和视频），看不到其他网站的，也不保存你访问过的网址。
+When you undo a like, repost or bookmark, the side panel no longer shows the original entry, but both records stay in your folder. If you delete a reply of yours on X, what was already recorded is not deleted.
 
-XPie **不读取**你的密码、Cookie 和私信，也不记录你在其他网站上的活动。
+Interaction history is on by default. It starts only after you choose a folder, and you can turn it off in the settings at any time. It records only what you do, not what others do to you.
 
-## 数据存在哪里
+**Who you are viewing.** While the side panel is open, XPie checks the address of the current tab to tell whose profile or post you are viewing, so that it can show your notes about them. XPie can only see addresses on X (including X images and videos opened on their own). It cannot see those of other sites, and it does not save the addresses you visit.
 
-| 位置 | 内容 | 保存多久 |
+XPie **does not read** your password, cookies or direct messages, and does not record what you do on other sites.
+
+## Where data is kept
+
+| Place | What | How long |
 | --- | --- | --- |
-| 你选的文件夹 | 你存的帖子（引用了别人帖子的，连同被引用的作者和文字）、译文、图片、GIF 和视频，你给帖子和用户写的标签和备注，你的互动记录，XPie 的设置 | 一直保留，直到你删除 |
-| 浏览器中属于 XPie 的存储 | 最近看过的帖子（最多 5000 条，供你点“存素材”时使用）；最近看过的串推由哪几条帖子组成（最多 500 串，只有帖子 ID，供你点“存整串”时使用）；最近看到的用户的账号 ID、用户名和显示名称（最多 5000 个）；等待写入文件夹的素材和互动记录；刚写、还没存进文件夹的备注；素材的搜索索引；最近的错误记录（最多 200 条，不含帖子内容和账号） | 超过数量时删除最旧的；移除扩展时由浏览器全部删除 |
+| The folder you chose | Posts you saved (for a post that quotes another, also the quoted author and text), translations, images, GIFs and videos; the tags and notes you wrote about posts and people; your interaction history; XPie's settings | Until you delete it |
+| XPie's own storage in the browser | Recently seen posts (up to 5,000, used when you click “Save post”); which posts make up recently seen threads (up to 500 threads, post IDs only, used when you click “Save thread”); the account ID, username and display name of recently seen people (up to 5,000); saved posts and interactions waiting to be written to the folder; notes you just wrote that are not in the folder yet; the search index of your library; recent errors (up to 200, without post content or accounts) | The oldest are deleted when there are too many; the browser deletes everything when you remove the extension |
 
-文件夹里的文件没有加密，能使用你电脑的人都能打开。如果你把文件夹放在 OneDrive 等同步盘里，文件会由同步盘上传到它的服务器，这不受 XPie 控制。
+The files in the folder are not encrypted. Anyone who can use your computer can open them. If you put the folder in a synced location such as OneDrive, that service uploads the files to its servers, which XPie does not control.
 
-## 数据用来做什么
+## What data is used for
 
-只用来提供你看到的功能：保存、显示、搜索和整理你的素材，显示你给用户写的备注和你与他们的互动，以及在 X 页面上标出哪些帖子已经存过。
+Only for the features you see: saving, showing, searching and organizing your saved posts, showing your notes about people and your interactions with them, and marking on X pages which posts you have already saved.
 
-XPie 不出售数据，不把数据用于广告或信用评估，也不把数据转给任何第三方。
+XPie does not sell data, does not use it for advertising or to assess credit, and does not pass it on to any third party.
 
-XPie 对数据的使用遵守 [Chrome 应用商店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)，包括其中的“有限使用”（Limited Use）要求。
+XPie's use of data complies with the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including its Limited Use requirements.
 
-## 网络连接
+## Network connections
 
-XPie 自己只会连接 X 的图片和视频服务器（pbs.twimg.com、video.twimg.com），用来下载你存的帖子中的媒体。下载时不附带你的登录信息，但和你平时看图片、看视频一样，X 能看到你的网络地址和下载的文件。
+XPie itself connects only to X's image and video servers (pbs.twimg.com and video.twimg.com), to download media in posts you saved. These downloads do not include your sign-in information, but, as when you view images and videos normally, X can see your network address and which files are downloaded.
 
-XPie 在 X 页面上显示的按钮和“已存素材”“有译文”“有备注”等标记（包括视频有没有下载、一串帖子有没有存齐，以及刚存了多少条），X 的网页程序在技术上可以读到。标签、备注和互动记录只显示在浏览器边栏里，不会放进 X 的网页。标记可以在设置中关闭。
+X's page code is technically able to read the buttons and the marks XPie shows on X pages, such as “Saved”, “Translated” and “Note” (including whether a video was downloaded, whether a thread was saved completely, and how many posts were just saved). Tags, notes and interaction history are shown only in the browser side panel and are never put into X's pages. You can turn the marks off in the settings.
 
-## 权限用途
+## What each permission is for
 
-| 权限 | 用途 |
+| Permission | Purpose |
 | --- | --- |
-| x.com | 在帖子下面显示按钮和标记，读取网页已经收到的帖子和用户资料，记录你自己的互动，认出你正在看谁的主页或帖子 |
-| pbs.twimg.com、video.twimg.com | 下载你存的帖子中的图片、GIF 和视频 |
-| 边栏（sidePanel） | 在浏览器边栏中显示 XPie |
-| 你选的文件夹 | 保存和读取你的素材、用户备注、互动记录和设置。XPie 不读写这个文件夹以外的文件 |
+| x.com | Show buttons and marks under posts, read posts and account information the page has already received, record your own interactions, and tell whose profile or post you are viewing |
+| pbs.twimg.com, video.twimg.com | Download the images, GIFs and videos in posts you saved |
+| Side panel (sidePanel) | Show XPie in the browser's side panel |
+| The folder you chose | Save and read your saved posts, notes about people, interaction history and settings. XPie does not read or write files outside this folder |
 
-## 诊断信息
+## Diagnostics
 
-遇到问题时，你可以在设置中导出一份诊断信息。它只是保存成一个文件，**不会自动发送**；是否发给我们由你决定，导出前可以查看全文。
+If something goes wrong, you can export diagnostics from the settings. They are only saved as a file and are **never sent automatically**. Whether to send the file to us is up to you, and you can view its full text before exporting.
 
-- 包含：XPie、浏览器和系统的版本，文件夹授权与写入状态，素材条数，读取 X 数据成功与失败的次数（包括点赞、回复等各类操作各记录了几次，不含内容和对象），最近的错误类型与时间。
-- 不包含：帖子内容、标签和备注、互动记录的内容、账号和用户 ID、文件夹名称。
+- Included: versions of XPie, the browser and the system; folder access and saving status; the number of saved posts; how many times reading X data succeeded and failed (including how many of each kind of action, such as likes and replies, were recorded, without their content or who they were with); the types and times of recent errors.
+- Not included: post content, tags and notes, the content of your interaction history, accounts and user IDs, folder names.
 
-你发来的反馈和诊断信息只用来处理你的问题。
+Feedback and diagnostics you send us are used only to deal with your problem.
 
-## 怎样删除数据
+## How to delete data
 
-- 删除一条素材：在边栏中打开它，点“删除素材”。
-- 删除给用户写的标签和备注：在边栏中清空它们。文件夹的 `contacts` 里会留下一个只有账号 ID、用户名、名称和时间的文件，不想留的话可以自己删除。
-- 停止记录互动：在设置中关闭“记录我的互动”。已经记下的会保留。
-- 删除互动记录：XPie 里没有删除按钮。先关掉边栏，再删除文件夹里的 `interactions` 文件夹。下次打开边栏时，XPie 会提示有文件被外部改动，在设置中点“知道了”。
-- 删除浏览器中的全部数据：在 `chrome://extensions` 移除 XPie。
-- 删除全部素材、备注和互动记录：移除 XPie 后，自己删除当初选的文件夹。移除扩展**不会**删除这个文件夹。
+- Delete a saved post: open it in the side panel and click “Delete from library”.
+- Delete tags and notes about a person: clear them in the side panel. A file with only the account ID, username, name and times stays in `contacts` in your folder; you can delete it yourself if you don't want it.
+- Stop recording interactions: turn off “Record my interactions” in the settings. What is already recorded stays.
+- Delete interaction history: XPie has no button for this. Close the side panel first, then delete the `interactions` folder inside your folder. The next time you open the side panel, XPie says that files were changed outside XPie; click “Got it” in the settings.
+- Delete everything in the browser: remove XPie at `chrome://extensions`.
+- Delete all saved posts, notes and interaction history: after removing XPie, delete the folder you chose yourself. Removing the extension does **not** delete this folder.
 
-## 他人的内容
+## Other people's content
 
-你的文件夹里会有别人的帖子，以及你写给自己看的、关于别人的备注。请妥善保管，不要公开。
+Your folder will contain other people's posts and your private notes about others. Keep it safe and do not make it public.
 
-你保存的帖子属于它们的作者。转发、公开或用于其他用途前，请遵守著作权规定和 X 的规则；不要公开受保护账号的帖子。
+The posts you save belong to their authors. Before reposting them, making them public or using them in other ways, follow copyright law and X's rules. Do not make posts from protected accounts public.
 
-## 政策变化
+## Changes to this policy
 
-以后的版本如果读取新的数据或改变用途，会先更新本政策，并在更新说明和扩展中告诉你。
+If a later version reads new data or uses data for new purposes, we will update this policy first and tell you in the release notes and in the extension.
 
-## 联系方式
+## Contact
 
-有问题或建议，请在 X 上私信 [@totoismi](https://x.com/totoismi)。
+For questions or suggestions, send a direct message to [@totoismi](https://x.com/totoismi) on X.
