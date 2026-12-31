@@ -51,4 +51,4 @@ The architecture, module docs, operations, testing and glossary documents are in
 
 ## License
 
-The source is public under the [MIT + No Capture License 1.1](LICENSE). As with MIT, you may use, modify, distribute and sell it, but no rights are granted to an “Excluded Party” as defined in the license. It is not an OSI-approved open source license. The text of `LICENSE` is what applies.
+XPie is open source under the [MIT + No Capture License 1.1](LICENSE). As with MIT, you may use, modify, distribute and sell it, but no rights are granted to an “Excluded Party” as defined in the license. The text of `LICENSE` is what applies.

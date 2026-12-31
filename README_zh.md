@@ -51,4 +51,4 @@ npm run build      # 输出到 dist/
 
 ## 许可证
 
-源码公开，使用 [MIT + No Capture License 1.1](LICENSE)：与 MIT 一样可以自由使用、修改、分发、出售，但不授权给许可证中定义的“Excluded Party”。它不是 OSI 认可的开源许可证。以 `LICENSE` 的原文为准。
+XPie 是开源的，使用 [MIT + No Capture License 1.1](LICENSE)：与 MIT 一样可以自由使用、修改、分发、出售，但不授权给许可证中定义的“Excluded Party”。以 `LICENSE` 的原文为准。
