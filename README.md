@@ -2,15 +2,13 @@
 
 English | [简体中文](README_zh.md)
 
-If the two versions differ, the English one applies.
-
 XPie is a Chrome extension for people who create on X (Twitter). When you come across a useful post, one click saves its text, images, videos and the translation X provides (Chinese or English) to a folder on your own computer. As you browse, X pages show which posts you have saved, and the side panel shows your notes about the person you are viewing, your interactions with them, and the posts of theirs you have saved.
 
 - Your data stays on your own computer: no account, no server, no uploads, no analytics. The files are ordinary JSON and media files, and their [format is documented](contracts/workspace/README.md).
 - XPie only does what has to be done on X pages. It never follows, likes, reposts, replies or posts for you.
-- To use it, all you need is desktop Chrome 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
+- To use it, all you need is desktop Chrome or Edge, version 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
 
-XPie is made by an individual developer and is not affiliated with X Corp.
+Project page: <https://vincentping.com/projects/xpie>. XPie is made by an individual developer and is not affiliated with X Corp.
 
 ## Status
 
