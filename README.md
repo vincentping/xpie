@@ -8,7 +8,7 @@ XPie is a Chrome extension for people who create on X (Twitter). When you come a
 
 - Your data stays on your own computer: no account, no server, no uploads, no analytics. The files are ordinary JSON and media files, and their [format is documented](contracts/workspace/README.md).
 - XPie only does what has to be done on X pages. It never follows, likes, reposts, replies or posts for you.
-- It needs desktop Chrome 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
+- To use it, all you need is desktop Chrome 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
 
 XPie is made by an individual developer and is not affiliated with X Corp.
 
@@ -18,7 +18,9 @@ The first trial version (0.1.0) has not been released yet. See the [changelog](C
 
 ## Build from source
 
-You need Node 24 or later.
+This section is only for people who want to build or change the code. To use XPie, see the [trial guide](docs/trial_guide.md).
+
+Building needs Node 24 or later:
 
 ```bash
 npm ci
