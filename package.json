@@ -1,0 +1,27 @@
+{
+  "name": "xpie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "XPie（X派）Chrome 扩展",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:dev": "node build.mjs --dev",
+    "package": "node build.mjs && node package.mjs",
+    "watch": "node build.mjs --dev --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "npm run build && npm run typecheck && node --test \"src/**/*.test.ts\" \"tests/**/*.test.ts\"",
+    "e2e": "node build.mjs --test && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

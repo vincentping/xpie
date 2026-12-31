@@ -1,0 +1,5 @@
+{"_meta":true,"kind":"followers","account_id":"1000000000000000001","started":"2026-12-18T15:30:00Z","source":"rest"}
+{"id":"2000000000000000001","handle":"test_user_a"}
+{"id":"2000000000000000002","handle":"test_user_b"}
+{"id":"2000000000000000003","handle":"test_user_c"}
+{"_meta_end":true,"finished":"2026-12-18T15:31:12Z","complete":true,"count":3}

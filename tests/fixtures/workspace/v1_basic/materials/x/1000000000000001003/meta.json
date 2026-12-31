@@ -1,0 +1,18 @@
+{
+  "post_id": "1000000000000001003",
+  "url": "https://x.com/i/status/1000000000000001003",
+  "posted_at": "2026-12-18T15:30:00.000Z",
+  "saved_at": "2026-12-22T08:00:00.000Z",
+  "author": {
+    "rest_id": "2000000000000000001",
+    "handle": "test_author",
+    "name": "Test Author"
+  },
+  "text": "Plain text only",
+  "lang": null,
+  "conversation_id": "1000000000000001001",
+  "in_reply_to_post_id": "1000000000000001001",
+  "quoted_post_id": null,
+  "media": [],
+  "source": "intercept"
+}

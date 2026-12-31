@@ -1,0 +1,184 @@
+{
+  "_fixture": "构造的 HomeTimeline 响应（不是真实响应），结构按真实响应。用于 tests/e2e/material_loop.spec.ts：601 正文加图片；602 纯媒体（正文只有 t.co 链接）；603 引用带图片的 604。",
+  "data": {
+    "home": {
+      "home_timeline_urt": {
+        "instructions": [
+          {
+            "type": "TimelineAddEntries",
+            "entries": [
+              {
+                "entryId": "tweet-1000000000000000601",
+                "content": {
+                  "entryType": "TimelineTimelineItem",
+                  "itemContent": {
+                    "itemType": "TimelineTweet",
+                    "tweet_results": {
+                      "result": {
+                        "__typename": "Tweet",
+                        "rest_id": "1000000000000000601",
+                        "core": {
+                          "user_results": {
+                            "result": {
+                              "__typename": "User",
+                              "rest_id": "2000000000000000601",
+                              "core": {
+                                "screen_name": "loop_author",
+                                "name": "Loop Author"
+                              },
+                              "legacy": {
+                                "followers_count": 1,
+                                "friends_count": 1
+                              }
+                            }
+                          }
+                        },
+                        "legacy": {
+                          "full_text": "Material loop text post 601 @loop_friend #xpie",
+                          "lang": "en",
+                          "created_at": "Sun Dec 20 08:00:00 +0000 2026",
+                          "conversation_id_str": "1000000000000000601",
+                          "user_id_str": "2000000000000000601",
+                          "extended_entities": {
+                            "media": [
+                              {
+                                "type": "photo",
+                                "media_url_https": "https://pbs.twimg.com/media/mlp_601.jpg"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "entryId": "tweet-1000000000000000602",
+                "content": {
+                  "entryType": "TimelineTimelineItem",
+                  "itemContent": {
+                    "itemType": "TimelineTweet",
+                    "tweet_results": {
+                      "result": {
+                        "__typename": "Tweet",
+                        "rest_id": "1000000000000000602",
+                        "core": {
+                          "user_results": {
+                            "result": {
+                              "__typename": "User",
+                              "rest_id": "2000000000000000601",
+                              "core": {
+                                "screen_name": "loop_author",
+                                "name": "Loop Author"
+                              },
+                              "legacy": {
+                                "followers_count": 1,
+                                "friends_count": 1
+                              }
+                            }
+                          }
+                        },
+                        "legacy": {
+                          "full_text": "https://t.co/mlp602",
+                          "lang": "en",
+                          "created_at": "Sun Dec 20 08:00:00 +0000 2026",
+                          "conversation_id_str": "1000000000000000602",
+                          "user_id_str": "2000000000000000601",
+                          "extended_entities": {
+                            "media": [
+                              {
+                                "type": "photo",
+                                "media_url_https": "https://pbs.twimg.com/media/mlp_602.jpg"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "entryId": "tweet-1000000000000000603",
+                "content": {
+                  "entryType": "TimelineTimelineItem",
+                  "itemContent": {
+                    "itemType": "TimelineTweet",
+                    "tweet_results": {
+                      "result": {
+                        "__typename": "Tweet",
+                        "rest_id": "1000000000000000603",
+                        "core": {
+                          "user_results": {
+                            "result": {
+                              "__typename": "User",
+                              "rest_id": "2000000000000000601",
+                              "core": {
+                                "screen_name": "loop_author",
+                                "name": "Loop Author"
+                              },
+                              "legacy": {
+                                "followers_count": 1,
+                                "friends_count": 1
+                              }
+                            }
+                          }
+                        },
+                        "legacy": {
+                          "full_text": "Post 603 quoting a photo post",
+                          "lang": "en",
+                          "created_at": "Sun Dec 20 08:00:00 +0000 2026",
+                          "conversation_id_str": "1000000000000000603",
+                          "user_id_str": "2000000000000000601",
+                          "quoted_status_id_str": "1000000000000000604"
+                        },
+                        "quoted_status_result": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "1000000000000000604",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "rest_id": "2000000000000000604",
+                                  "core": {
+                                    "screen_name": "quoted_author",
+                                    "name": "Quoted Author"
+                                  },
+                                  "legacy": {
+                                    "followers_count": 1,
+                                    "friends_count": 1
+                                  }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "full_text": "Quoted post 604 with a photo",
+                              "lang": "en",
+                              "created_at": "Sun Dec 20 08:00:00 +0000 2026",
+                              "conversation_id_str": "1000000000000000604",
+                              "user_id_str": "2000000000000000604",
+                              "extended_entities": {
+                                "media": [
+                                  {
+                                    "type": "photo",
+                                    "media_url_https": "https://pbs.twimg.com/media/mlp_604.jpg"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

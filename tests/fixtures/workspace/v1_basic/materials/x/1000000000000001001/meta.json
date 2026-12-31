@@ -1,0 +1,26 @@
+{
+  "post_id": "1000000000000001001",
+  "url": "https://x.com/i/status/1000000000000001001",
+  "posted_at": "2026-12-18T15:30:00.000Z",
+  "saved_at": "2026-12-20T08:00:00.000Z",
+  "author": {
+    "rest_id": "2000000000000000001",
+    "handle": "test_author",
+    "name": "Test Author"
+  },
+  "text": "Shipping is a feature.\n\nSecond line 👇",
+  "lang": "en",
+  "conversation_id": "1000000000000001001",
+  "in_reply_to_post_id": null,
+  "quoted_post_id": null,
+  "media": [
+    {
+      "type": "photo",
+      "url": "https://pbs.twimg.com/media/TestV1Photo.png",
+      "variants": [],
+      "file": "media/images/2026-12/20261220_test_author_1000000000000001001_1.png",
+      "status": "downloaded"
+    }
+  ],
+  "source": "intercept"
+}

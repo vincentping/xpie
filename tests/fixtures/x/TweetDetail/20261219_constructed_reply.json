@@ -1,0 +1,53 @@
+{
+  "_fixture": "构造的最小 TweetDetail 响应（不是真实响应）：一条回复 1000000000000000001 的帖子。",
+  "data": {
+    "threaded_conversation_with_injections_v2": {
+      "instructions": [
+        {
+          "type": "TimelineAddEntries",
+          "entries": [
+            {
+              "entryId": "conversationthread-1000000000000000011",
+              "content": {
+                "entryType": "TimelineTimelineModule",
+                "items": [
+                  {
+                    "item": {
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "1000000000000000011",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "rest_id": "2000000000000000003",
+                                  "core": { "screen_name": "fixture_replier", "name": "Fixture Replier" },
+                                  "legacy": { "followers_count": 3, "friends_count": 4 }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "full_text": "@fixture_author a reply",
+                              "created_at": "Sat Oct 13 08:00:00 +0000 2018",
+                              "conversation_id_str": "1000000000000000001",
+                              "in_reply_to_status_id_str": "1000000000000000001",
+                              "in_reply_to_user_id_str": "2000000000000000001",
+                              "user_id_str": "2000000000000000003"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

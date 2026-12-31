@@ -1,0 +1,81 @@
+<main data-xpie-view="dev" id="dev-page" hidden>
+<p class="hint">只在开发与测试构建中有。除 <code>_poc/</code> 中的记录外，调试信息只在本页内存中，关闭即清空。</p>
+<details id="ws-log-section">
+  <summary>日志</summary>
+  <p id="ws-summary"></p>
+  <ul id="ws-log"></ul>
+</details>
+
+<details id="ws-debug">
+  <summary>工作空间调试</summary>
+  <p>工作空间是你为 XPie 选定的一个专用文件夹，只由扩展写入。实测请新建一个空文件夹专门测试。实验结果写在工作空间的 <code>_poc/</code> 目录。</p>
+  <p>
+    <label><input id="ws-slow" type="checkbox"> 慢速写入（每行前等 3 秒，用于写入中途关闭边栏）</label><br>
+    <label><input id="ws-pause" type="checkbox"> 落盘后暂停确认（用于“已落盘、未确认”时关闭边栏）</label>
+  </p>
+  <p>
+    <button id="ws-probe-writable" type="button">createWritable 并发与独占模式</button>
+    <button id="ws-scale" type="button">规模实验（1 万 / 10 万 / 100 万行）</button>
+  </p>
+  <p><button id="ws-continue" type="button" hidden>继续确认</button></p>
+  <p id="ws-experiment"></p>
+</details>
+
+<details id="mat-debug">
+  <summary>素材调试</summary>
+  <p>
+    <button id="mat-rebuild" type="button">重建素材索引</button>
+    <button id="mat-clear-index" type="button">清空素材索引</button>
+    <button id="mat-clear-cache" type="button">清空帖子缓存</button>
+    <button id="mat-retry" type="button">重试失败的媒体</button>
+  </p>
+  <p id="mat-status"></p>
+  <p id="mat-debug-status"></p>
+</details>
+
+<details id="social-section">
+  <summary>关注列表</summary>
+  <p>只拉当前登录账号的 Followers / Following。指令只发往边栏所在窗口当前显示的 x.com 标签页，请求在那个页面中执行；当前标签页不是 x.com 时会提示。单线程，页间 1.2–2 秒随机；遇 429 整个同步停止，不换通道。每种方式最多完整跑一遍。主动请求 X 接口有账号风险，开始前会再确认一次。</p>
+  <p>
+    <label>通道 <select id="social-channel"><option value="rest">REST v1.1（api.x.com，404 时换 x.com/i/api）</option><option value="scroll">拦截 + 自动滚动（先在 x.com 打开自己的列表页）</option><option value="graphql">GraphQL（先在 x.com 打开过自己的列表页）</option></select></label>
+  </p>
+  <p>
+    <button id="social-followers" type="button">拉取 Followers</button>
+    <button id="social-following" type="button">拉取 Following</button>
+    <button id="social-stop" type="button">停止</button>
+    <button id="social-lookup" type="button">复查前 100 个（friendships/lookup）</button>
+  </p>
+  <p>“拦截 + 自动滚动”不发请求：扩展在当前 x.com 标签页上每 1.5–3.5 秒滚动一次，网页自己加载下一页，扩展从网页的响应中读取。开始前先在 x.com 打开并刷新自己的 Followers 或 Following 页，滚动期间保持它是本窗口当前显示的标签页。</p>
+  <p id="social-passive"></p>
+  <p id="social-status"></p>
+  <div class="scroll-x"><table id="social-runs"></table></div>
+  <h3>关系复查</h3>
+  <div class="scroll-x"><table id="social-lookups"></table></div>
+</details>
+
+<details id="capture-section">
+  <summary>被动拦截</summary>
+  <p id="capture-summary"></p>
+  <p><button id="export-debug" type="button">导出调试数据</button> 导出的文件含真实账号数据，只保存在本机，不要提交到仓库。</p>
+  <div class="scroll-x"><table id="capture-stats"></table></div>
+  <h3>缺少字段的条数</h3>
+  <ul id="capture-missing"></ul>
+  <h3>最近的帖子</h3>
+  <ul id="capture-posts"></ul>
+  <h3>最近的用户</h3>
+  <ul id="capture-users"></ul>
+</details>
+
+<details id="action-section">
+  <summary>写操作记录</summary>
+  <p>用户自己的点赞、取消点赞、回复、引用、转发、取消转发；响应中有明确的成功结果才记录。</p>
+  <div class="scroll-x"><table id="action-stats"></table></div>
+  <ul id="action-records"></ul>
+</details>
+
+<details id="seen-section">
+  <summary>最近看到的 operation</summary>
+  <p id="seen-empty">尚未看到。打开 x.com 后，这里显示网页发出的 GraphQL operation 及次数。</p>
+  <ul id="seen-list"></ul>
+</details>
+</main>

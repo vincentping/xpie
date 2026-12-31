@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPie</title>
+<style>
+  /* 只在边栏中显示。结构：右侧竖排页签固定，只有 .pane 滚动。
+     按宽度切换布局，只用 CSS：窄（边栏默认宽度，约 320–480 像素）单栏；宽（900 像素以上，用户拖宽边栏后）两栏。
+     主题由 lib/ui/shell.ts 写在 <html data-theme> 上。文案在 _locales（data-i18n）。 */
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d0d7de; --hover: #f3f4f6; --accent: #0969da; --on-accent: #ffffff;
+    --tab: #f6f8fa; --shadow: rgba(31, 35, 40, .08); --danger: #cf222e; --warn-bg: #fff8c5; --warn-line: #d4a72c; --info-bg: #ddf4ff; --info-line: #54aeff;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #1f2328; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --hover: #2d333b; --accent: #4493f8; --on-accent: #0d1117;
+    --tab: #262c34; --shadow: rgba(0, 0, 0, .35); --danger: #f85149; --warn-bg: #3a2f10; --warn-line: #9e6a03; --info-bg: #13294a; --info-line: #1f6feb;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; overflow: hidden; background: var(--bg); color: var(--fg);
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  h1 { font-size: 18px; margin: 12px 0 8px; }
+  h2 { font-size: 14px; margin: 0 0 6px; }
+  h3 { font-size: 13px; margin: 12px 0 4px; }
+  p { margin: 6px 0; }
+  p, li, div, summary, span { overflow-wrap: anywhere; }
+  ul { padding-left: 1.2em; margin: 4px 0; }
+  a { color: var(--accent); }
+  button, select, input, textarea { max-width: 100%; font: inherit; }
+  button { border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; background: var(--tab); color: var(--fg); cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  button:disabled, select:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  select { padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  progress { width: 100%; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; }
+  .error { color: var(--danger); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plain { list-style: none; padding: 0; }
+
+  .pane { position: fixed; inset: 0 34px 0 0; overflow-y: auto; padding: 0 10px 20px; }
+  .no-rail .pane { right: 0; }
+  .no-rail .rail { display: none; }
+
+  /* 卷宗式页签：竖排在右侧靠上，选中的与内容区连通。 */
+  .rail { position: fixed; inset: 0 0 0 auto; z-index: 3; width: 34px; display: flex; flex-direction: column; gap: 6px; padding-top: 10px;
+    border-left: 1px solid var(--line); background: var(--bg); }
+  .rail button { display: flex; align-items: center; gap: 6px; margin: 0 5px 0 -1px; padding: 14px 0; border-left-color: transparent; border-radius: 0 10px 10px 0;
+    color: var(--muted); writing-mode: vertical-rl; letter-spacing: 1px; justify-content: flex-start; line-height: 27px; }
+  .rail button[aria-selected="true"] { background: var(--bg); color: var(--accent); font-weight: 600; border-left-color: var(--bg);
+    box-shadow: inset -3px 0 0 var(--accent), 2px 1px 4px var(--shadow); }
+  .rail .count { writing-mode: horizontal-tb; min-width: 18px; padding: 0 3px; border-radius: 9px; letter-spacing: 0; background: var(--accent); color: var(--on-accent);
+    font-size: 10px; line-height: 16px; font-weight: 600; text-align: center; }
+
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; }
+  .top-row { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+  .top-row h1 { flex: 1; min-width: 0; margin: 0; font-size: 15px; }
+  .version { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0;
+    border-color: transparent; background: none; color: var(--muted); }
+  .dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .dot.inline { position: static; display: inline-block; margin-right: 6px; vertical-align: 1px; }
+
+  .banner { margin-top: 6px; padding: 6px 10px; border: 1px solid var(--warn-line); border-radius: 8px; background: var(--warn-bg); }
+  .banner.info { border-color: var(--info-line); background: var(--info-bg); }
+  .banner p { margin: 0 0 4px; }
+  button.banner { display: block; width: 100%; text-align: left; font-weight: 600; }
+  button.banner:hover:not(:disabled) { background: var(--warn-bg); filter: brightness(.97); }
+  button.banner::after { content: " ▸"; }
+  button.banner[aria-expanded="true"]::after { content: " ▾"; }
+  .held-panel { max-height: 50vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; padding: 4px 10px; background: var(--bg); }
+  .row-item { padding: 8px 0; border-top: 1px solid var(--line); }
+  .row-item:first-child { border-top: none; }
+  .row-item .who { font-weight: 600; }
+  .path { font-size: 12px; color: var(--muted); user-select: all; }
+
+  section.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; break-inside: avoid; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+  .setting > span { min-width: 0; }
+  .setting select, .setting input { flex: none; }
+  .perm b { display: block; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+
+  /* 素材页：列表随 .pane 滚动；详情固定在顶部一行（--top-h）下面，自己滚动，窄布局盖住列表，宽布局在列表右侧。
+     列表的位置始终不变，返回时还在原处。 */
+  .mat-tools { position: sticky; top: var(--top-h, 44px); z-index: 1; display: grid; gap: 6px; padding: 2px 0 8px; background: var(--bg); }
+  .mat-tools input { width: 100%; }
+  input[type="search"], input[type="text"], textarea { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  .switches, .chips, .mat-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .segment { display: inline-flex; }
+  .segment button:first-child { border-radius: 6px 0 0 6px; }
+  .segment button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  button.chip { max-width: 100%; padding: 1px 9px; border-radius: 12px; font-size: 12px; overflow-wrap: anywhere; }
+  button[aria-pressed="true"] { position: relative; background: var(--info-bg); border-color: var(--accent); color: var(--accent); }
+  .chip-count { margin-left: 4px; color: var(--muted); }
+  #mat-tags { max-height: 40vh; overflow-y: auto; margin-bottom: 6px; padding: 2px; }
+  .mat-result { justify-content: space-between; margin-bottom: 6px; }
+  #mat-progress:empty { display: none; }
+  #mat-more { padding: 12px 0; text-align: center; }
+
+  .mat-list > li { border-top: 1px solid var(--line); }
+  /* 虚拟滚动的上下占位。 */
+  #mat-list > li.spacer { border: none; padding: 0; margin: 0; }
+  .mat-wall > li.spacer { grid-column: 1 / -1; }
+  button.mat-card, button.mat-cell { border: none; border-radius: 0; background: none; text-align: left; }
+  button.mat-card { display: flex; gap: 10px; width: 100%; padding: 9px 4px; }
+  .mat-card[aria-current] { background: var(--info-bg); }
+  button.mat-card:focus-visible, button.mat-cell:focus-visible { outline-offset: -2px; }
+  .mat-card, .mat-cell { scroll-margin: calc(var(--top-h, 44px) + 80px) 0 8px; }
+  .mat-body { flex: 1; min-width: 0; display: grid; gap: 3px; align-content: start; }
+  .mat-head { display: flex; gap: 8px; align-items: baseline; }
+  .mat-head .author { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mat-head .time, .mat-foot { color: var(--muted); font-size: 12px; }
+  .mat-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-line; }
+  .mat-text.one { -webkit-line-clamp: 1; white-space: normal; color: var(--muted); font-size: 12px; }
+  .mat-foot { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .tag { display: inline-flex; align-items: center; max-width: 100%; padding: 0 7px; border-radius: 9px; background: var(--hover); color: var(--fg); font-size: 12px; }
+  .tag button { flex: none; margin-left: 3px; padding: 0 3px; border: none; background: none; color: var(--muted); }
+  .thumb { position: relative; display: block; flex: none; width: 76px; height: 76px; overflow: hidden; border-radius: 6px; background: var(--hover); }
+  .thumb img, .thumb video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .thumb-none { display: flex; align-items: center; justify-content: center; height: 100%; padding: 4px; color: var(--muted); font-size: 11px; text-align: center; }
+  .badge { position: absolute; right: 4px; bottom: 4px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, .65); color: #ffffff; font-size: 11px; line-height: 16px; }
+  .mat-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  button.mat-cell { display: block; width: 100%; padding: 0; border-radius: 6px; }
+  .mat-cell .thumb { width: 100%; height: auto; aspect-ratio: 1; }
+  .mat-cell[aria-current] .thumb { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  .detail { position: fixed; inset: var(--top-h, 44px) 34px 0 0; z-index: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 20px; background: var(--bg); outline: none; }
+  .detail-hint { display: none; }
+  .detail-bar { position: sticky; top: 0; z-index: 1; padding: 2px 0 8px; background: var(--bg); }
+  .detail-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+  button.link { padding: 0; border: none; background: none; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+  button.link:hover:not(:disabled) { background: none; color: var(--accent); text-decoration: underline; }
+  .source { align-items: center; }
+  .detail-texts { display: grid; gap: 4px 20px; }
+  .detail-text { min-width: 0; }
+  .detail-text h3 { color: var(--muted); font-size: 12px; }
+  .detail-quoted { margin-top: 10px; padding: 0 10px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .detail-quoted h3 { color: var(--muted); font-size: 12px; }
+  .detail-quoted .body, .detail-text .body { white-space: pre-wrap; font-size: 14px; }
+  [data-xpie-translation] .body { border-left: 3px solid var(--accent); padding-left: 8px; }
+  .detail-thread h2 { margin: 16px 0 4px; font-size: 14px; }
+  .thread-post { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  /* 没有译文的只有一段文字，不必每条都写“原文”。 */
+  .thread-post .detail-text:only-child h3 { display: none; }
+  .thread-media { margin-top: 10px; }
+  .detail-media { display: grid; gap: 14px; margin-top: 12px; }
+  .media-item { min-width: 0; }
+  .media-view { display: block; max-width: 100%; max-height: 70vh; border-radius: 4px; }
+  video.media-view { background: #000000; }
+  button.zoom { display: block; padding: 0; border: none; background: none; cursor: zoom-in; }
+  .media-missing { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 6px; background: var(--hover); }
+  .media-path { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .media-path .path { flex: 1; min-width: 0; }
+  .media-path button { flex: none; font-size: 12px; }
+  /* 长文：代码、长链接不能把边栏撑宽。 */
+  .detail-article { min-width: 0; max-width: 720px; margin-top: 8px; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+  .detail-article h2 { margin: 8px 0; font-size: 18px; line-height: 1.4; }
+  .article-body h3 { margin: 20px 0 6px; font-size: 16px; }
+  .article-body h4 { margin: 16px 0 4px; font-size: 14px; }
+  .article-body p, .article-body li, .article-body blockquote, .article-body h3, .article-body h4 { white-space: pre-line; }
+  .article-body p { margin: 10px 0; }
+  .article-body ul, .article-body ol { margin: 10px 0; padding-left: 1.8em; }
+  .article-body blockquote { margin: 10px 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  .article-body pre { max-width: 100%; max-height: none; border: none; white-space: pre; word-break: normal; overflow-wrap: normal; margin: 10px 0; padding: 10px; overflow-x: auto; border-radius: 6px; background: var(--hover); font: 12px/1.5 ui-monospace, Consolas, monospace; }
+  .article-body hr { margin: 18px 0; border: none; border-top: 1px solid var(--line); }
+  .article-body figure { margin: 14px 0; }
+  .article-body figcaption { margin-top: 4px; font-size: 12px; }
+  .mat-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; font-size: 14px; }
+  .detail .chips { margin-bottom: 6px; }
+  .detail input[type="text"], .detail textarea { width: 100%; }
+  .detail textarea { display: block; resize: vertical; }
+  .detail h3 .hint { margin-left: 8px; font-weight: 400; }
+  .detail p.error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  /* “用户”页：布局与素材页共用。 */
+  .viewing { margin-bottom: 8px; padding: 0 8px 4px; border: 1px solid var(--info-line); border-radius: 8px; background: var(--info-bg); }
+  .viewing h3 { margin: 6px 4px 0; color: var(--muted); font-size: 12px; }
+  .viewing button.mat-card:hover { background: none; }
+  .viewing-wait { padding: 6px 4px; }
+  .search-row { display: flex; gap: 6px; }
+  .search-row input { flex: 1; min-width: 0; }
+  .search-row button { flex: none; }
+  .detail-who a.author { font-weight: 600; }
+  .act-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .act-text { white-space: pre-wrap; }
+  .act-post { margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--line); color: var(--muted); font-size: 12px; }
+  .detail-danger { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
+  button.danger { color: var(--danger); }
+
+  dialog { width: min(340px, 90vw); padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
+  dialog::backdrop { background: rgba(0, 0, 0, .35); }
+  dialog .buttons { justify-content: flex-end; }
+  dialog.viewer { width: 100vw; height: 100vh; max-width: none; max-height: none; padding: 0; border: none; border-radius: 0; overflow: auto; background: var(--bg); }
+  .viewer img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+  .viewer.full img { width: auto; height: auto; max-width: none; cursor: zoom-out; }
+  .viewer button { position: fixed; top: 8px; right: 16px; z-index: 1; }
+
+  /* “开发”页（开发与测试构建） */
+  details { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; margin: 6px 0; }
+  details > summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
+  .scroll-x { overflow-x: auto; max-width: 100%; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid var(--line); padding: 2px 8px; text-align: left; white-space: nowrap; }
+
+  @media (min-width: 900px) {
+    .pane { padding: 0 20px 24px; }
+    .wide-2 { columns: 2; column-gap: 16px; }
+    [data-xpie-view="setup"] { max-width: 640px; margin: 0 auto; }
+    /* 列表固定占左边一栏；媒体墙没有打开详情时占满。 */
+    .mat { --list-w: clamp(320px, 36vw, 460px); }
+    .browse { width: var(--list-w); }
+    .mat.wall:not(.has-detail) .browse { width: auto; }
+    .detail, .detail-hint { left: calc(20px + var(--list-w) + 16px); }
+    .detail { padding: 0 20px 24px 16px; border-left: 1px solid var(--line); }
+    .mat:not(.has-detail):not(.wall) .detail-hint { display: block; position: fixed; right: 34px; top: 40vh; text-align: center; }
+    .detail-texts:has([data-xpie-translation]) { grid-template-columns: 1fr 1fr; }
+    .mat-wall { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  }
+  /* 窄布局：详情盖住列表时，列表不能被点到、也不能用 Tab 走到。 */
+  @media (max-width: 899.98px) {
+    .has-detail .browse { visibility: hidden; }
+    /* 跟随浏览：详情在搜索框下面，搜索框仍然可用。 */
+    .has-detail.following .mat-tools { visibility: visible; }
+    .following .detail { top: calc(var(--top-h, 44px) + var(--users-tools-h, 38px)); }
+  }
+</style>
+</head>
+<body class="no-rail">
+<nav class="rail" role="tablist" id="rail">
+  <button type="button" role="tab" data-page="main"><span data-i18n="tabMaterials"></span><span class="count" id="count-main" hidden></span></button>
+  <button type="button" role="tab" data-page="users"><span data-i18n="tabUsers"></span></button>
+</nav>
+
+<div class="pane">
+<header id="top" hidden>
+  <div class="top-row">
+    <button type="button" data-xpie-control="back" id="back" data-i18n="back" hidden></button>
+    <h1 id="page-title"></h1>
+    <span class="version" id="version"></span>
+    <button type="button" class="icon-btn" data-xpie-control="open_settings" id="gear" data-i18n-title="settingsTitle">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      <span class="dot" data-xpie-attention id="attention" hidden></span>
+    </button>
+  </div>
+  <div class="banner error" id="action-error" role="alert" hidden></div>
+  <div class="banner info" id="read-only" data-i18n="readOnly" hidden></div>
+  <div class="banner" id="paused" role="status" hidden>
+    <p id="paused-text"></p>
+    <div class="buttons">
+      <button type="button" class="primary" id="paused-restore" data-xpie-control="banner_restore" data-i18n="restorePermission"></button>
+      <button type="button" id="paused-choose" data-xpie-control="banner_choose_folder" data-i18n="chooseAgain"></button>
+      <button type="button" id="paused-retry" data-xpie-control="banner_retry" data-i18n="retry"></button>
+    </div>
+  </div>
+  <div class="banner" id="missed" role="status" data-xpie-missed hidden>
+    <p id="missed-text"></p>
+    <div class="buttons"><button type="button" id="missed-ok" data-xpie-control="dismiss_missed" data-i18n="acknowledge"></button></div>
+  </div>
+  <button type="button" class="banner" id="write-issues" data-xpie-control="write_issues" aria-expanded="false" hidden></button>
+  <div class="held-panel" id="held-panel" hidden>
+    <p class="hint" data-i18n="heldHint"></p>
+    <ul class="plain" id="held"></ul>
+  </div>
+</header>
+
+<main data-xpie-view="setup" hidden>
+  <h1 data-i18n="setupTitle"></h1>
+  <p data-i18n="setupPrivacy"></p>
+  <p><button type="button" class="primary" data-xpie-control="choose_folder" id="setup-choose" data-i18n="chooseFolder"></button></p>
+  <p class="hint" data-i18n="setupMove"></p>
+  <p id="setup-chosen" hidden></p>
+  <p id="setup-read-only" class="error" data-i18n="readOnly" hidden></p>
+  <p id="setup-error" class="error" role="alert" hidden></p>
+  <section class="card">
+    <h2 data-i18n="setupTips"></h2>
+    <ul><li data-i18n="tipPin"></li><li data-i18n="tipWiden"></li></ul>
+  </section>
+  <p><button type="button" class="primary" data-xpie-control="start" id="setup-start" data-i18n="start" hidden></button></p>
+</main>
+
+<main data-xpie-view="main" hidden>
+  <div class="mat" id="mat">
+    <section class="browse">
+      <div class="mat-tools">
+        <input type="search" id="mat-search" data-xpie-control="search" data-i18n-title="searchTitle">
+        <div class="switches">
+          <span class="segment">
+            <button type="button" id="mat-view-list" data-xpie-control="view_list" data-i18n="viewList"></button>
+            <button type="button" id="mat-view-wall" data-xpie-control="view_wall" data-i18n="viewWall"></button>
+          </span>
+          <button type="button" class="chip" data-xpie-media-filter="photo"></button>
+          <button type="button" class="chip" data-xpie-media-filter="animated_gif"></button>
+          <button type="button" class="chip" data-xpie-media-filter="video"></button>
+        </div>
+      </div>
+      <div id="mat-tags" class="chips"></div>
+      <div id="mat-result" class="mat-result" hidden><span id="mat-found" role="status"></span><button type="button" id="mat-clear" data-xpie-control="clear_filters" data-i18n="clearFilters"></button></div>
+      <p id="mat-progress" class="hint"></p>
+      <p id="mat-empty" class="hint" hidden></p>
+      <ul id="mat-list" class="plain mat-list"></ul>
+      <div id="mat-more" class="hint" data-i18n="loadingMore" hidden></div>
+      <div id="mat-incomplete-section" hidden>
+        <h3 data-i18n="incompleteTitle"></h3>
+        <ul id="mat-incomplete"></ul>
+      </div>
+    </section>
+    <p class="detail-hint hint" data-i18n="detailHint"></p>
+    <section class="detail" id="mat-detail" data-xpie-detail data-i18n-title="detailTitle" tabindex="-1" hidden></section>
+  </div>
+</main>
+
+<main data-xpie-view="users" hidden>
+  <div class="mat" id="users">
+    <section class="browse">
+      <div class="mat-tools" id="users-tools">
+        <span class="search-row">
+          <input type="search" id="users-search" data-xpie-control="users_search" data-i18n-title="usersSearchTitle">
+          <button type="button" id="users-all" data-xpie-control="users_all" data-i18n="usersAll" hidden></button>
+        </span>
+        <span class="segment" id="users-lists">
+          <button type="button" id="users-interacted" data-xpie-control="users_interacted"></button>
+          <button type="button" id="users-noted" data-xpie-control="users_noted"></button>
+        </span>
+      </div>
+      <section id="users-viewing" class="viewing" data-xpie-viewing hidden>
+        <h3 data-i18n="viewingTitle"></h3>
+        <div id="users-viewing-card"></div>
+      </section>
+      <div id="users-names">
+        <p id="users-errors" class="error" role="status" hidden></p>
+        <p id="users-empty" class="hint" hidden></p>
+        <ul id="users-list" class="plain mat-list" data-xpie-user-list></ul>
+        <p><button type="button" id="users-more" data-i18n="showMore" hidden></button></p>
+      </div>
+    </section>
+    <p class="detail-hint hint" data-i18n="usersDetailHint"></p>
+    <section class="detail" id="users-detail" data-xpie-user-detail data-i18n-title="usersDetailTitle" tabindex="-1" hidden></section>
+  </div>
+</main>
+
+<main data-xpie-view="settings" hidden>
+  <p id="settings-error" class="error" role="alert" hidden></p>
+  <div class="wide-2">
+  <section class="card">
+    <h2 data-i18n="secWorkspace"></h2>
+    <p id="set-folder"></p>
+    <p id="set-permission"></p>
+    <p id="set-queue"></p>
+    <div class="buttons">
+      <button type="button" data-xpie-control="change_folder" id="set-choose" data-i18n="changeFolder"></button>
+      <button type="button" data-xpie-control="restore_permission" id="set-restore" data-i18n="restorePermission" hidden></button>
+      <button type="button" data-xpie-control="rebuild_index" id="set-rebuild" data-i18n="rebuildIndex"></button>
+    </div>
+    <p id="set-rebuilt" class="hint" role="status" hidden></p>
+    <div id="set-changes-section" hidden>
+      <h3><span class="dot inline" aria-hidden="true"></span><span data-i18n="changesTitle"></span></h3>
+      <p class="hint" data-i18n="changesHint"></p>
+      <ul class="plain" id="set-changes"></ul>
+    </div>
+    <div id="set-foreign-section" hidden>
+      <h3><span class="dot inline" aria-hidden="true"></span><span id="set-foreign-title"></span></h3>
+      <p class="hint" data-i18n="foreignHint"></p>
+      <ul class="plain" id="set-foreign"></ul>
+      <p><button type="button" data-xpie-control="discard_all_foreign" id="set-foreign-all" data-i18n="discardAll"></button></p>
+    </div>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secDownload"></h2>
+    <label class="setting"><span data-i18n="setAutoVideo"></span><input type="checkbox" data-xpie-setting="auto_download_video"></label>
+    <label class="setting"><span data-i18n="setVideoQuality"></span>
+      <select data-xpie-setting="video_quality"><option value="highest" data-i18n="qualityHighest"></option><option value="balanced" data-i18n="qualityBalanced"></option></select></label>
+    <label class="setting"><span data-i18n="setGifLimit"></span>
+      <select data-xpie-setting="gif_auto_limit_mb"><option value="1">1 MB</option><option value="5">5 MB</option><option value="10">10 MB</option><option value="20">20 MB</option><option value="50">50 MB</option><option value="100">100 MB</option></select></label>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secPage"></h2>
+    <label class="setting"><span data-i18n="setShowSave"></span><input type="checkbox" data-xpie-setting="show_save_button"></label>
+    <label class="setting"><span data-i18n="setShowMarks"></span><input type="checkbox" data-xpie-setting="show_marks"></label>
+    <p class="hint" data-i18n="pageHint"></p>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secInteractions"></h2>
+    <label class="setting"><span data-i18n="setRecordInteractions"></span><input type="checkbox" data-xpie-setting="record_interactions"></label>
+    <p class="hint" data-i18n="recordInteractionsHint"></p>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secTheme"></h2>
+    <label class="setting"><span data-i18n="setTheme"></span>
+      <select data-xpie-setting="theme"><option value="system" data-i18n="themeSystem"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></label>
+  </section>
+  <section class="card perm">
+    <h2 data-i18n="secPermissions"></h2>
+    <p><b data-i18n="permFolder"></b><span data-i18n="permFolderWhy"></span></p>
+    <p><b>x.com</b><span data-i18n="permXWhy"></span></p>
+    <p><b>pbs.twimg.com</b><span data-i18n="permImagesWhy"></span></p>
+    <p><b>video.twimg.com</b><span data-i18n="permVideosWhy"></span></p>
+    <p><b>sidePanel</b><span data-i18n="permSidePanelWhy"></span></p>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secDiagnostics"></h2>
+    <p data-i18n="diagContains"></p>
+    <p data-i18n="diagExcludes"></p>
+    <details id="diag-details"><summary data-i18n="diagView"></summary><pre id="diag-text"></pre></details>
+    <p><button type="button" data-xpie-control="export_diagnostics" id="diag-export" data-i18n="diagExport"></button></p>
+  </section>
+  <section class="card">
+    <h2 data-i18n="secAbout"></h2>
+    <p><span data-i18n="extName"></span> <span id="about-version"></span></p>
+    <p id="about-feedback" data-i18n="aboutFeedback"></p>
+    <p class="hint" data-i18n="aboutDiagnostics"></p>
+  </section>
+  </div>
+</main>
+<!-- xpie:dev_page -->
+</div>
+<script src="manager.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "post_id": "1000000000000001002",
+  "url": "https://x.com/i/status/1000000000000001002",
+  "posted_at": "2026-12-18T15:30:00.000Z",
+  "saved_at": "2026-12-21T08:00:00.000Z",
+  "author": {
+    "rest_id": "2000000000000000002",
+    "handle": null,
+    "name": null
+  },
+  "text": "GIF 与视频",
+  "lang": "zh",
+  "conversation_id": "1000000000000001002",
+  "in_reply_to_post_id": null,
+  "quoted_post_id": "1000000000000001001",
+  "media": [
+    {
+      "type": "animated_gif",
+      "url": "https://pbs.twimg.com/tweet_video_thumb/TestV1Gif.jpg",
+      "variants": [
+        {
+          "url": "https://video.twimg.com/tweet_video/TestV1Gif.mp4",
+          "content_type": "video/mp4",
+          "bitrate": 0
+        }
+      ],
+      "file": "media/gifs/2026-12/20261221_1000000000000001002_1.mp4",
+      "status": "downloaded"
+    },
+    {
+      "type": "video",
+      "url": "https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/TestV1Video.jpg",
+      "variants": [
+        {
+          "url": "https://video.twimg.com/ext_tw_video/1/pu/pl/TestV1Video.m3u8",
+          "content_type": "application/x-mpegURL",
+          "bitrate": null
+        },
+        {
+          "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/720x1280/TestV1Video.mp4",
+          "content_type": "video/mp4",
+          "bitrate": 2176000
+        }
+      ],
+      "file": "media/videos/2026-12/20261221_1000000000000001002_2.mp4",
+      "status": "on_demand"
+    }
+  ],
+  "source": "intercept"
+}

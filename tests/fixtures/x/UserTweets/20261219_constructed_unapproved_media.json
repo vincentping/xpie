@@ -1,0 +1,111 @@
+{
+  "_fixture": "构造的最小 UserTweets 响应（不是真实响应）：同一响应中一条帖子的媒体在未批准的主机上，另一条正常。",
+  "data": {
+    "user": {
+      "result": {
+        "__typename": "User",
+        "timeline": {
+          "timeline": {
+            "instructions": [
+              {
+                "type": "TimelineAddEntries",
+                "entries": [
+                  {
+                    "entryId": "tweet-1000000000000000003",
+                    "content": {
+                      "entryType": "TimelineTimelineItem",
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "1000000000000000003",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "rest_id": "2000000000000000002",
+                                  "core": {
+                                    "screen_name": "fixture_other",
+                                    "name": "Fixture Other"
+                                  },
+                                  "legacy": {
+                                    "followers_count": 1,
+                                    "friends_count": 2
+                                  }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "full_text": "Media on an unapproved host",
+                              "created_at": "Fri Oct 12 08:00:00 +0000 2018",
+                              "conversation_id_str": "1000000000000000003",
+                              "user_id_str": "2000000000000000002",
+                              "extended_entities": {
+                                "media": [
+                                  {
+                                    "type": "photo",
+                                    "media_url_https": "https://unapproved-host.example/fixture.jpg"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "entryId": "tweet-1000000000000000004",
+                    "content": {
+                      "entryType": "TimelineTimelineItem",
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "1000000000000000004",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "rest_id": "2000000000000000001",
+                                  "core": {
+                                    "screen_name": "fixture_author",
+                                    "name": "Fixture Author"
+                                  },
+                                  "legacy": {
+                                    "followers_count": 10,
+                                    "friends_count": 20
+                                  }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "full_text": "Photo on an approved host",
+                              "created_at": "Wed Oct 10 20:19:24 +0000 2018",
+                              "conversation_id_str": "1000000000000000004",
+                              "user_id_str": "2000000000000000001",
+                              "extended_entities": {
+                                "media": [
+                                  {
+                                    "type": "photo",
+                                    "media_url_https": "https://pbs.twimg.com/media/fixture_photo_4.jpg"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "translation": {
+    "text": "发布本身就是一种功能。\n\n第二行 👇",
+    "target": "zh-Hans",
+    "source_lang": "en",
+    "engine": "x_grok",
+    "translated_at": "2026-12-20T07:59:00.000Z"
+  },
+  "tags": [
+    "冷门标签",
+    "产品"
+  ],
+  "note": "第一条备注\n第二行"
+}
