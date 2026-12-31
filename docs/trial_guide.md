@@ -1,4 +1,4 @@
-# XPie Trial Guide
+# XPie User Guide
 
 English | [简体中文](trial_guide_zh.md)
 
@@ -16,7 +16,7 @@ Your data stays on your computer and is not uploaded. See the [privacy policy](p
 - **What you need**: desktop Chrome or Edge, version 122 or later. Tested on Windows; not yet verified on macOS.
 - **Interface language**: follows your browser's language by default. You can also choose 简体中文 or English for “语言 / Language” under “Settings → Appearance”. X pages that are already open change when you return to them.
 - **It does not act on X for you**: XPie never likes, follows, reposts or posts on its own, and does not request extra posts from X. However, X makes no promises about third-party extensions, so we can't guarantee that using one carries no risk at all for your account.
-- **This is a trial version**: when X changes its site, some features may stop working for a while. What is already saved in your folder is not affected.
+- **When X changes its site, some features may stop working for a while.** What is already saved in your folder is not affected.
 
 ## Install
 

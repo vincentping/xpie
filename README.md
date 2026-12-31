@@ -12,11 +12,11 @@ Project page: <https://vincentping.com/projects/xpie>. XPie is made by an indivi
 
 ## Status
 
-The first trial version is 0.1.0. Download the zip file from [Releases](https://github.com/vincentping/xpie/releases). See the [changelog](CHANGELOG.md) for features, the [trial guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the trial guide for problems we know about.
+Download the latest zip file from [Releases](https://github.com/vincentping/xpie/releases). See the [changelog](CHANGELOG.md) for features, the [user guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the user guide for problems we know about.
 
 ## Build from source
 
-This section is only for people who want to build or change the code. To use XPie, see the [trial guide](docs/trial_guide.md).
+This section is only for people who want to build or change the code. To use XPie, see the [user guide](docs/trial_guide.md).
 
 Building needs Node 24 or later:
 
@@ -31,7 +31,7 @@ Open `chrome://extensions`, turn on “Developer mode”, click “Load unpacked
 
 | What you want to know | Where to look |
 | --- | --- |
-| How to install, use and back up XPie, and its known issues | [Trial guide](docs/trial_guide.md) |
+| How to install, use and back up XPie, and its known issues | [User guide](docs/trial_guide.md) |
 | What it reads and where that is kept | [Privacy policy](docs/privacy_policy.md) |
 | The format of the files in the folder | [Workspace contract](contracts/workspace/README.md) |
 | What XPie is made of, and which rules must not be broken | [Architecture](docs/architecture.md) (Chinese) |

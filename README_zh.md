@@ -12,11 +12,11 @@ XPie 是给 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用�
 
 ## 状态
 
-第一个试用版是 0.1.0，压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[试用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见试用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
+最新的压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[使用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见使用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
 
 ## 从源码构建
 
-这一节只给想自己构建或修改代码的人看。只是使用 XPie 的话，看[试用说明](docs/trial_guide_zh.md)。
+这一节只给想自己构建或修改代码的人看。只是使用 XPie 的话，看[使用说明](docs/trial_guide_zh.md)。
 
 构建需要 Node 24 或更新的版本：
 
@@ -31,7 +31,7 @@ npm run build      # 输出到 dist/
 
 | 想知道 | 看 |
 | --- | --- |
-| 怎么安装、使用、备份，有哪些已知问题 | [试用说明](docs/trial_guide_zh.md) |
+| 怎么安装、使用、备份，有哪些已知问题 | [使用说明](docs/trial_guide_zh.md) |
 | 读取什么、存在哪里 | [隐私政策](docs/privacy_policy_zh.md) |
 | 文件夹里的文件是什么格式 | [工作空间契约](contracts/workspace/README_zh.md) |
 | 由哪些部分组成，哪些规则不能破 | [架构](docs/architecture.md) |
