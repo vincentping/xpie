@@ -4,7 +4,7 @@ English | [简体中文](privacy_policy_zh.md)
 
 Effective date: December 31, 2026. Applies to XPie 0.1.0 and later.
 
-XPie is a Chrome extension that helps you save useful posts from X (Twitter) to a folder on your own computer, and keeps your notes about people on X and your interactions with them. It is made by an individual developer and is not affiliated with X Corp.
+XPie is a browser extension for Microsoft Edge and Chrome that helps you save useful posts from X (Twitter) to a folder on your own computer, and keeps your notes about people on X and your interactions with them. It is made by an individual developer and is not affiliated with X Corp.
 
 **In short: your data stays on your own computer. XPie has no server, does not upload your data, and does not track how you use it.**
 
@@ -48,7 +48,7 @@ Only for the features you see: saving, showing, searching and organizing your sa
 
 XPie does not sell data, does not use it for advertising or to assess credit, and does not pass it on to any third party.
 
-XPie's use of data complies with the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including its Limited Use requirements.
+This policy applies to XPie in both Microsoft Edge and Chrome. XPie's use of data complies with the [Microsoft Edge Add-ons developer policies](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) and the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including its Limited Use requirements.
 
 ## Network connections
 

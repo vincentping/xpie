@@ -29,9 +29,11 @@ Your data stays on your computer and is not uploaded. See the [privacy policy](p
 5. Click the puzzle icon in the toolbar and pin XPie.
 6. **Reload any X pages that are already open.**
 
-### From the Chrome Web Store
+### From the Chrome Web Store or Microsoft Edge Add-ons
 
-Not available yet. Once it is, open the store link, click “Add to Chrome”, then reload any X pages that are already open.
+Not available yet. Once it is, open the store link for your browser, click the button to add XPie, then reload any X pages that are already open.
+
+If you use both Chrome and Edge, do not let them use the same XPie folder at the same time.
 
 ## First use
 

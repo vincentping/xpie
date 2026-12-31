@@ -4,7 +4,7 @@
 
 生效日期：2026 年 12 月 31 日。适用于 XPie 0.1.0 及以后的版本。
 
-XPie 是一个 Chrome 扩展，帮你把 X（Twitter）上有用的帖子保存到自己电脑上的文件夹，并记下你给 X 用户写的备注和你与他们的互动。它由个人开发者制作，与 X 公司没有关系。
+XPie 是 Microsoft Edge 与 Chrome 浏览器的扩展，帮你把 X（Twitter）上有用的帖子保存到自己电脑上的文件夹，并记下你给 X 用户写的备注和你与他们的互动。它由个人开发者制作，与 X 公司没有关系。
 
 **简单说：你的数据只在你自己的电脑上。XPie 没有服务器，不上传你的数据，也不统计你怎么使用。**
 
@@ -48,7 +48,7 @@ XPie **不读取**你的密码、Cookie 和私信，也不记录你在其他网�
 
 XPie 不出售数据，不把数据用于广告或信用评估，也不把数据转给任何第三方。
 
-XPie 对数据的使用遵守 [Chrome 应用商店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)，包括其中的“有限使用”（Limited Use）要求。
+本政策适用于 Microsoft Edge 与 Chrome 中的 XPie。XPie 对数据的使用遵守 [Microsoft Edge 加载项开发者政策](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies)与 [Chrome 应用商店用户数据政策](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)，包括其中的“有限使用”（Limited Use）要求。
 
 ## 网络连接
 
