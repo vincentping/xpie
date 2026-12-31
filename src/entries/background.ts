@@ -10,6 +10,7 @@ import { INTERACTIONS_PER_WINDOW, INTERACTION_WINDOW_MS, acceptInteraction, pars
 import { createRateLimiter } from "../lib/messaging/requests.ts";
 import { idbQueue, kvGet, kvSet } from "../lib/store/idb.ts";
 import { createReminder, isCheckReminder } from "../lib/messaging/reminder.ts";
+import { iconState, readUpdate, recordUpdate, updatedVersion } from "../lib/messaging/update_notice.ts";
 import { REMIND_INTERACTIONS, recordMissed } from "../lib/workspace/missed_interactions.ts";
 import { createSerial, enqueueTask } from "../lib/workspace/write_queue.ts";
 import { CURRENT_KEY, type CurrentWorkspace } from "../lib/workspace/host.ts";
@@ -48,20 +49,31 @@ function notifyManager(): void {
 // —— 工具栏图标上的提醒 ——
 
 const kv = { get: kvGet, set: kvSet };
-const REMINDER_TITLES = { missed: "remindMissed", full: "remindFull" } as const;
+const { version } = chrome.runtime.getManifest();
+const BADGE_COLORS: Record<string, string> = { "!": "#cf222e", "•": "#1a7f37" };
 const refreshReminder = createReminder({
   workspaceId: async () => (await kvGet<CurrentWorkspace>(CURRENT_KEY))?.workspace_id ?? null,
   queue: idbQueue,
   kv,
   show: async (reminder) => {
     await followLanguage();
-    await chrome.action.setTitle({ title: t(reminder === null ? "actionTitle" : REMINDER_TITLES[reminder]) });
-    await chrome.action.setBadgeText({ text: reminder === null ? "" : "!" });
+    const update = await readUpdate(kv, version);
+    const { badge, title, values } = iconState(reminder, update === null || update.seen ? null : update.version);
+    await chrome.action.setTitle({ title: t(title, ...values) });
+    // 底色会一直留着：有标记时每次都设。
+    const color = BADGE_COLORS[badge];
+    if (color !== undefined) await chrome.action.setBadgeBackgroundColor({ color });
+    await chrome.action.setBadgeText({ text: badge });
   },
 });
 const checkReminder = (): void => void refreshReminder().catch((error: unknown) => console.error("更新图标标记失败", error));
 // 浏览器重启后标记不在了：登记 onStartup，浏览器启动时才会运行 Service Worker。
 chrome.runtime.onStartup.addListener(checkReminder);
+// 换上了新版本：记下来，图标显示圆点，边栏顶部说明。
+chrome.runtime.onInstalled.addListener((details) => {
+  const updated = updatedVersion(details, version);
+  if (updated !== null) recordUpdate(kv, updated).then(checkReminder, (error: unknown) => console.error("记录更新失败", error));
+});
 checkReminder();
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (isCheckReminder(message, sender, chrome.runtime.id)) checkReminder();

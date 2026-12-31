@@ -8,6 +8,7 @@
   "clauseSeparator": { "message": "; " },
   "remindFull": { "message": "XPie: too many interactions are waiting. Open the side panel to save them" },
   "remindMissed": { "message": "XPie: some interactions were not recorded" },
+  "remindUpdated": { "message": "XPie: updated to $1" },
 
   "tabMaterials": { "message": "Library" },
   "tabUsers": { "message": "People" },
@@ -31,6 +32,9 @@
   "pausedFolder": { "message": "Saving is paused: $1. Put the folder back and XPie will continue on its own, or choose a folder again." },
   "pausedDisk": { "message": "Saving is paused: your disk is full. Free up some space, then click “Retry”." },
   "missedInteractions": { "message": "Interactions not recorded: $1, starting $2. Too many were waiting to be written, or writing failed. Interactions are written to your folder while the side panel is open." },
+  "updateTitle": { "message": "Updated to $1" },
+  "updateSummary": { "message": "Fixes and improvements." },
+  "updateLink": { "message": "What’s new" },
   "writeIssues": { "message": "Not saved: $1" },
   "heldHint": { "message": "Retry: continues with the file as it is now, adds only what is missing, and keeps your changes. Discard: drops this item and leaves the files in your folder as they are." },
   "heldWaiting": { "message": "Waiting behind this one: $1" },
@@ -121,6 +125,8 @@
   "diagExport": { "message": "Export diagnostics" },
 
   "secAbout": { "message": "About" },
+  "aboutProject": { "message": "Project page" },
+  "aboutGithub": { "message": "GitHub" },
   "aboutFeedback": { "message": "For problems or suggestions, send a direct message to @totoismi on X." },
   "aboutDiagnostics": { "message": "When reporting a problem, click “Export diagnostics” under “Diagnostics” above and send the file along." },
   "searchTitle": { "message": "Search library" },

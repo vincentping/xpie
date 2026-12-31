@@ -48,6 +48,7 @@ page_bridge → 内容脚本
 - `acceptInteraction` 因名额已满或队列出错没有记下时，调用 `recordMissed`。没有选文件夹、关闭了记录、数据不合规、超过频率的不算。
 - 边栏顶部的横条（`data-xpie-missed`）写明漏了多少条、从什么时候开始；点“知道了”清掉。显示之后又漏了的，先更新数字，要再点一次。
 - 工具栏图标的标记“!”只由 Service Worker 判断（`messaging/reminder.ts`）：当前文件夹等待写入的互动达到 1500 条（`REMIND_INTERACTIONS`），或有漏记。鼠标提示写明是哪一种，两种都有时写漏记。
+- 同一处还显示“刚更新到新版本”的绿色圆点（[README](README.md#更新后的提醒)）。两种都有时显示“!”。
 - 判断的时机：Service Worker 启动、浏览器启动（`runtime.onStartup`）、漏记或入队后达到这个数、管理页的 `check_reminder`（每次刷新队列后发，含写完、换文件夹、点“知道了”）。
 
 ## 4. 读进内存（`people_reader.ts`）

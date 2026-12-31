@@ -208,7 +208,7 @@ Service Worker 用 `report_capture` 更新帖子、串推与用户缓存，这�
 | --- | --- |
 | 内容脚本 → Service Worker | `{type:"report_interaction", record, my_handle, text, user_id, handle}`，没有回复 |
 | Service Worker → 管理页 | `{type:"users_changed"}`：用户缓存有更新；来源校验同 `queue_changed` |
-| 管理页 → Service Worker | `{type:"check_reminder"}`：队列、漏记或当前文件夹可能变了，请重新判断图标标记（`reminder.ts`，[users.md](users.md) §3a）；按 §4b 校验 |
+| 管理页 → Service Worker | `{type:"check_reminder"}`：队列、漏记、当前文件夹或设置可能变了，或用户看过了更新提醒，请重新判断图标标记（`reminder.ts`，[users.md](users.md) §3a）；按 §4b 校验 |
 
 - 一条互动记录一个请求；`record` 与 `report_action` 中的记录相同，用同一个校验。`report_action` 照常发送，只用来计数。
 - `text` 只有回复、引用可以有，长度上限见 [users.md](users.md) §3；`user_id`、`handle`（被回复的人）只有回复可以有；`my_handle` 是当时登录的账号。ID 是 1–20 位数字，handle 是 1–50 个字母、数字、下划线。发送方校验同 §4，不合规的丢弃，多余字段不保留。

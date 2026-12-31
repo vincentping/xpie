@@ -8,6 +8,7 @@
   "clauseSeparator": { "message": "；" },
   "remindFull": { "message": "XPie：互动快积满了，请打开边栏" },
   "remindMissed": { "message": "XPie：有互动没有记录" },
+  "remindUpdated": { "message": "XPie：已更新到 $1" },
 
   "tabMaterials": { "message": "素材" },
   "tabUsers": { "message": "用户" },
@@ -31,6 +32,9 @@
   "pausedFolder": { "message": "写入暂停：$1。放回原处后会自动继续，也可以重新选择文件夹。" },
   "pausedDisk": { "message": "写入暂停：磁盘空间不够。腾出空间后点“重试”。" },
   "missedInteractions": { "message": "有 $1 条互动没有记录，从 $2 开始。等待写入的互动积满了，或写入出错。平时打开边栏，互动就会写进文件夹。" },
+  "updateTitle": { "message": "已更新到 $1" },
+  "updateSummary": { "message": "修复与改进。" },
+  "updateLink": { "message": "查看更新内容" },
   "writeIssues": { "message": "有 $1 条没有保存" },
   "heldHint": { "message": "重试：会按文件现在的内容继续，只补缺少的部分，不覆盖你的修改。放弃：不再保存这一条，不改动文件夹里的文件。" },
   "heldWaiting": { "message": "还有 $1 条在等它" },
@@ -121,6 +125,8 @@
   "diagExport": { "message": "导出诊断信息" },
 
   "secAbout": { "message": "关于" },
+  "aboutProject": { "message": "项目主页" },
+  "aboutGithub": { "message": "GitHub" },
   "aboutFeedback": { "message": "遇到问题或有建议，请在 X 上私信 @totoismi。" },
   "aboutDiagnostics": { "message": "反馈问题时，请在上面的“诊断信息”中点“导出诊断信息”，把导出的文件一起发来。" },
   "searchTitle": { "message": "搜索素材" },

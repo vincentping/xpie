@@ -1,7 +1,7 @@
 // 管理页（只在边栏中显示）。只组装模块，业务逻辑在 lib/。
 import { createDiagnosticLog } from "../lib/diagnostics/diagnostic_log.ts";
 import { listenForDiagnostics } from "../lib/diagnostics/listen.ts";
-import { idbEvents, idbPostCache, idbThreadCache, idbUserCache } from "../lib/store/idb.ts";
+import { idbEvents, idbPostCache, idbThreadCache, idbUserCache, kvGet, kvSet } from "../lib/store/idb.ts";
 import { colon, language, resolveLanguage, setLanguage } from "../lib/i18n/index.ts";
 import { devWrites, mountDevPage } from "../lib/ui/dev_page.ts";
 import { chooseProblem, createManagerHost } from "../lib/ui/manager_host.ts";
@@ -13,6 +13,7 @@ import { createDraftRestorer } from "../lib/ui/note_draft.ts";
 import { mountShell } from "../lib/ui/shell.ts";
 import { installTestHooks } from "../lib/ui/test_hooks.ts";
 import { localize, t } from "../lib/ui/text.ts";
+import { mountUpdateBanner } from "../lib/ui/update_banner.ts";
 import { mountUsersPanel } from "../lib/ui/users_panel.ts";
 
 /** 生成任何文字之前：页面中写好的文字与 <html lang> 跟着语言换。 */
@@ -82,7 +83,15 @@ const users = mountUsersPanel(document, window, manager, {
     materials.open(id);
   },
 });
+const updateBanner = mountUpdateBanner(document, window, {
+  version,
+  kv: { get: kvGet, set: kvSet },
+  onSeen: manager.checkReminder,
+  run: manager.run,
+  onError: (error) => host.log(`读写更新提醒出错：${String(error)}`),
+});
 panels.push(
+  updateBanner.render,
   shell.render,
   settings.render,
   () => setup.render(problem()),

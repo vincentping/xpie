@@ -23,6 +23,7 @@ The first trial version. Needs Chrome 122 or later.
 - When something can't be saved, XPie says why on the spot. When too many interactions are waiting, the toolbar icon shows a reminder; if any were missed, XPie says how many and since when.
 - Feedback: send a direct message to @totoismi on X.
 - Settings, appearance and diagnostics export.
+- After an update, the toolbar icon shows a dot and the side panel says which version is running. XPie does not check for new versions online. “About” links to the project page and GitHub.
 - The interface comes in English and Simplified Chinese. It follows the browser by default and can be changed in the settings.
 - The workspace format is final as `schema_version` 1. Version 0, used during development, can no longer be opened and is not migrated. Fields added by later versions are kept as they are by this one.
 - Only data needed by existing features is read: follower and following lists are not read, and posts and users you browse are not cached until a folder is chosen.

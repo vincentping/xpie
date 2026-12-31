@@ -23,6 +23,8 @@ export type ManagerHost = {
   actionError(): string;
   /** 执行用户的操作：意外错误显示在界面上，不留下没处理的异常。 */
   run(job: () => Promise<unknown>): void;
+  /** 请 Service Worker 重新判断图标标记。 */
+  checkReminder(): void;
   /** 打开系统的文件夹选择框，再切换过去。用户没有选时为 null。 */
   chooseFolder(): Promise<ChooseResult | null>;
 };
@@ -44,6 +46,11 @@ export function createManagerHost(doc: Document, win: Window & typeof globalThis
       // 发起的标签页已关闭或刷新：忽略。
     });
   };
+  const checkReminder = (): void => {
+    chrome.runtime.sendMessage(CHECK_REMINDER).catch(() => {
+      // Service Worker 没有回复：忽略，下次启动时它会自己判断。
+    });
+  };
   // 其他窗口的边栏：同是扩展源的页面才收得到，自己发的自己收不到。
   const panels = new win.BroadcastChannel(PANEL_CHANNEL);
   const host: Host = createHost({
@@ -60,11 +67,7 @@ export function createManagerHost(doc: Document, win: Window & typeof globalThis
     fetch: (url, init) => win.fetch(url, init),
     materialIndex: idbMaterialIndex,
     notifyPanels: (message) => panels.postMessage(message),
-    checkReminder: () => {
-      chrome.runtime.sendMessage(CHECK_REMINDER).catch(() => {
-        // Service Worker 没有回复：忽略，下次启动时它会自己判断。
-      });
-    },
+    checkReminder,
     clock: () => win.performance.now(),
     onChange,
     userAgent: win.navigator.userAgent,
@@ -102,6 +105,7 @@ export function createManagerHost(doc: Document, win: Window & typeof globalThis
   return {
     host,
     started: () => started,
+    checkReminder,
     actionError: () => (actionError === null ? "" : t("actionFailed", colon(errorDetail(actionError.error)))),
     run(job) {
       actionError = null;

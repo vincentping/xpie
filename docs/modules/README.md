@@ -31,13 +31,13 @@
 | `setup` | 首次设置，一页：选择文件夹、小提示；选好文件夹、知道本页能不能写入后才出现“开始使用” | `ui/setup_page.ts` |
 | `main` | 素材页：搜索与筛选、列表或媒体墙、详情、下载进度、未完成的保存（[materials.md](materials.md) §7） | `ui/material_panel.ts`、`ui/material_browser.ts`、`ui/material_detail.ts` |
 | `users` | “用户”页：正在看的人、搜索、列表、详情（[users.md](users.md) §5） | `ui/users_panel.ts`、`ui/user_detail.ts` |
-| `settings` | 齿轮进入，有返回：工作空间、下载、X 页面、互动记录、外观、权限说明、诊断信息、关于（版本号、反馈方式、诊断信息的位置） | `ui/settings_page.ts`、`ui/setting_controls.ts` |
+| `settings` | 齿轮进入，有返回：工作空间、下载、X 页面、互动记录、外观、权限说明、诊断信息、关于（版本号、项目主页与 GitHub 的链接、反馈方式、诊断信息的位置） | `ui/settings_page.ts`、`ui/setting_controls.ts` |
 | `dev` | “开发”页，只在开发与测试构建中有 | `ui/dev_page.ts`、`ui/dev_page.html` |
 
 - 同一时间只有一个视图可见，由 `ui/shell.ts` 切换；判断（第一个视图、红点、暂停时的按钮、主题）是纯函数，在 `ui/panel_state.ts`。
 - 打开边栏时：有工作空间直接进素材页；没有时进首次设置。选好文件夹后留在首次设置，点“开始使用”才离开；没点就关闭的，下次直接进素材页。
 - 框架：右侧竖排页签（带素材条数），顶部一行（标题、版本号、齿轮），`.pane` 滚动；素材详情固定在顶部一行下面，自己滚动。首次设置时不显示顶部一行；没有“开发”页签时也不显示页签栏。
-- 横条在顶部，素材页、用户页与设置页都显示：只读说明、暂停的原因与按钮、“有 N 条没有保存”（点开列出每条，可重试、放弃）、操作的意外错误。
+- 横条在顶部，素材页、用户页与设置页都显示：更新后的提醒（见[下文](#更新后的提醒)）、只读说明、暂停的原因与按钮、“有 N 条没有保存”（点开列出每条，可重试、放弃）、操作的意外错误。
 - 齿轮上的红点（`data-xpie-attention`）：暂停、搁置、属于其他工作空间的任务、外部改动。齿轮的提示写出原因与条数（`attentionReasons`）；设置页中“外部改动”“属于另一个工作空间”两节的标题前也有红点，暂停与搁置由横条说明。
 - 界面标记 `data-xpie-control` 供端到端测试使用，产品构建中也有。同名的只有 `retry`、`discard`（每条任务各一个）；设置页与横条中选择文件夹的按钮分别叫 `change_folder`、`banner_choose_folder`。
 - 文案见下文[“界面语言”](#界面语言)。
@@ -64,6 +64,15 @@
 - **已经写好的原因**：编辑没有成功的原因，换语言后改用同一类原因的概括（`reasonText`）；X 页面上由 Service Worker、管理页给出的原因换语言后去掉。队列中搁置任务的原因保持写下时的语言。
 - 不随界面语言变化的：工作空间中的文件、`console` 与“开发”页的日志、只在开发与测试构建中有的文字。
 
+## 更新后的提醒
+
+代码：`messaging/update_notice.ts`（判断与保存）、`ui/update_banner.ts`（边栏的横条）。只说明已经换成了新版本；不联网检查有没有新版本，也不自动打开标签页。
+
+- Service Worker 在 `runtime.onInstalled` 中判断：`reason` 是 `update`、之前的版本号与现在的不同才算。首次安装、同版本重新加载、浏览器自己更新都不算。记在 `kv` 的 `update_notice`：`{version, seen}`；`version` 与现在的版本不同时当作没有。
+- 图标：`seen` 为 `false` 时显示绿色圆点“•”，提示写明版本号。与互动的“!”由同一处（`createReminder` 与 `iconState`）判断和显示，“!”优先；底色每次都设。
+- 打开边栏就把 `seen` 改为 `true`，再发 `check_reminder` 去掉圆点；还没选文件夹时也一样。
+- 横条（`data-xpie-updated`）：版本号、一句话说明（文案 `updateSummary`，每次发布时改）、更新内容的链接（按界面语言指向 GitHub 上的 `CHANGELOG.md` 或 `CHANGELOG_zh.md`）。点“知道了”之前每次打开都显示；首次设置时不显示。边栏获得焦点时重新读一次，另一个窗口里点掉的也会消失。
+
 ## 业务模块（`src/lib/`）
 
 | 模块 | 职责 | 详细 |
@@ -72,7 +81,7 @@
 | `x/` | X 数据解析（纯函数，不发请求）：从 URL 识别 GraphQL operation；从响应中解析帖子与用户的最小字段；从写操作的请求与响应解析互动记录；从网址认出主页与帖子的作者（`profile_url.ts`）；关注列表与关系复查的响应 | [x.md](x.md) |
 | `x_api/` | 主动请求 X 接口：管理页的同步流程，内容脚本的执行方；管理页选目标标签页（`target_tab.ts`：本窗口的活动 x.com 标签页） | [x_api.md](x_api.md) |
 | `intercept/` | page_bridge 的 fetch / XHR 包装：只观察，不修改、不阻断、不重发；查找 X 网页自己生成 transaction-id 的函数；只在 page_bridge 中使用 | [intercept.md](intercept.md) |
-| `messaging/` | page_bridge 与内容脚本的消息约定、握手；内容脚本 → 扩展的业务请求与校验；管理页消息的来源校验（`manager_sender.ts`）；查询显示标记（`mark_requests.ts`）；互动记录（`interaction_requests.ts`）；图标标记（`reminder.ts`）；各窗口边栏之间的通知（`panel_channel.ts`） | [messaging.md](messaging.md) |
+| `messaging/` | page_bridge 与内容脚本的消息约定、握手；内容脚本 → 扩展的业务请求与校验；管理页消息的来源校验（`manager_sender.ts`）；查询显示标记（`mark_requests.ts`）；互动记录（`interaction_requests.ts`）；图标标记（`reminder.ts`）；更新后的提醒（`update_notice.ts`）；各窗口边栏之间的通知（`panel_channel.ts`） | [messaging.md](messaging.md) |
 | `store/` | 被动拦截结果的内存缓存与统计（`capture_cache.ts`，调试）；帖子缓存（`post_cache.ts`）与内容脚本内存中的最近帖子（`recent_posts.ts`）；用户缓存（`user_cache.ts`）；关注列表同步的结果（`social_cache.ts`）；扩展源 IndexedDB 的薄封装（`idb.ts`：目录句柄、待写队列、文件修改时间记录、帖子缓存、用户缓存、素材索引） | 下文、[workspace.md](workspace.md)、[materials.md](materials.md) |
 | `diagnostics/` | 诊断信息：事件、计数与报告；开发构建中导出调试数据（`debug_export.ts`） | [diagnostics.md](diagnostics.md)、下文 |
 | `i18n/` | 界面语言的判断、文案查找、标点与技术细节的写法，见[“界面语言”](#界面语言) |

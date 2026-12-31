@@ -250,6 +250,11 @@
       <span class="dot" data-xpie-attention id="attention" hidden></span>
     </button>
   </div>
+  <div class="banner info" id="updated" role="status" data-xpie-updated hidden>
+    <p><b id="updated-title"></b></p>
+    <p><span data-i18n="updateSummary"></span> <a id="updated-link" target="_blank" rel="noopener" data-i18n="updateLink"></a></p>
+    <div class="buttons"><button type="button" id="updated-ok" data-xpie-control="dismiss_updated" data-i18n="acknowledge"></button></div>
+  </div>
   <div class="banner error" id="action-error" role="alert" hidden></div>
   <div class="banner info" id="read-only" data-i18n="readOnly" hidden></div>
   <div class="banner" id="paused" role="status" hidden>
@@ -417,6 +422,7 @@
   <section class="card">
     <h2 data-i18n="secAbout"></h2>
     <p><span data-i18n="extName"></span> <span id="about-version"></span></p>
+    <p><a data-xpie-link="about_project" href="https://vincentping.com/projects/xpie" target="_blank" rel="noopener" data-i18n="aboutProject"></a> · <a data-xpie-link="about_github" href="https://github.com/vincentping/xpie" target="_blank" rel="noopener" data-i18n="aboutGithub"></a></p>
     <p id="about-feedback" data-i18n="aboutFeedback"></p>
     <p class="hint" data-i18n="aboutDiagnostics"></p>
   </section>
