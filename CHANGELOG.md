@@ -6,7 +6,7 @@ If the two versions differ, the English one applies.
 
 Versions are numbered `0.x.y`: y goes up for fixes, x for new features. Release notes for users come with each release.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-31)
 
 The first trial version. Needs Chrome 122 or later.
 

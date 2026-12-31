@@ -14,7 +14,7 @@ XPie 由个人开发，与 X 公司没有关系。
 
 ## 状态
 
-第一个试用版（0.1.0）还没有发布。功能见[版本记录](CHANGELOG_zh.md)，用法见[试用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见试用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
+第一个试用版是 0.1.0，压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[试用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见试用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
 
 ## 从源码构建
 

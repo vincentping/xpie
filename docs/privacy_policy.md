@@ -4,7 +4,7 @@ English | [简体中文](privacy_policy_zh.md)
 
 If the two versions differ, the English one applies.
 
-Effective date: 【to be filled in: release date】. Applies to XPie 0.1.0 and later.
+Effective date: December 31, 2026. Applies to XPie 0.1.0 and later.
 
 XPie is a Chrome extension that helps you save useful posts from X (Twitter) to a folder on your own computer, and keeps your notes about people on X and your interactions with them. It is made by an individual developer and is not affiliated with X Corp.
 

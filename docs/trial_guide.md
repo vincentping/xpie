@@ -24,7 +24,7 @@ Your data stays on your computer and is not uploaded. See the [privacy policy](p
 
 ### From a zip file
 
-1. Create a folder for the XPie program, for example `XPie app`, and unzip the file into it. **Do not move or delete this folder after installing**, or XPie will stop working.
+1. Download the latest `xpie_<version>.zip` from [Releases](https://github.com/vincentping/xpie/releases). Create a folder for the XPie program, for example `XPie app`, and unzip the file into it. **Do not move or delete this folder after installing**, or XPie will stop working.
 2. Type `chrome://extensions` in Chrome's address bar and press Enter.
 3. Turn on “Developer mode” in the top right corner.
 4. Click “Load unpacked” and choose the folder you just unzipped into (you can see `manifest.json` in it).

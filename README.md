@@ -14,7 +14,7 @@ XPie is made by an individual developer and is not affiliated with X Corp.
 
 ## Status
 
-The first trial version (0.1.0) has not been released yet. See the [changelog](CHANGELOG.md) for features, the [trial guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the trial guide for problems we know about.
+The first trial version is 0.1.0. Download the zip file from [Releases](https://github.com/vincentping/xpie/releases). See the [changelog](CHANGELOG.md) for features, the [trial guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the trial guide for problems we know about.
 
 ## Build from source
 

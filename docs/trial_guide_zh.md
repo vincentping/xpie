@@ -24,7 +24,7 @@ XPie 是 Chrome 浏览器边栏里的小工具，做两件事：
 
 ### 用压缩包安装
 
-1. 新建一个文件夹放 XPie 程序，例如 `XPie程序`，把压缩包解压到里面。**安装后不要移动或删除它**，否则 XPie 会失效。
+1. 从 [Releases](https://github.com/vincentping/xpie/releases) 下载最新的 `xpie_<版本号>.zip`。新建一个文件夹放 XPie 程序，例如 `XPie程序`，把压缩包解压到里面。**安装后不要移动或删除它**，否则 XPie 会失效。
 2. 在 Chrome 地址栏输入 `chrome://extensions`，按回车。
 3. 打开右上角的“开发者模式”。
 4. 点“加载已解压的扩展程序”，选择刚才解压的文件夹（里面能看到 `manifest.json`）。
