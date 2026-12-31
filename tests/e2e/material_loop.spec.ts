@@ -26,7 +26,7 @@ const SAVED_LABEL = ONE_BUTTON ? "已存素材" : "已收藏";
 
 const TIMELINE = withTranslations(readFileSync(join(import.meta.dirname, "..", "fixtures", "x", "HomeTimeline", "20261220_constructed_material_loop.json"), "utf8"));
 
-/** 给 602、603 加上 X 自带的译文：603 是中文，602 是英文（不保存）。字段结构同 20261222_x_translated_*.json。 */
+/** 给 602、603 加上 X 自带的译文：603 是中文，602 是日文（不保存）。字段结构同 20261222_x_translated_*.json。 */
 function withTranslations(text: string): string {
   const json = JSON.parse(text);
   const languages: Record<string, string> = { "1000000000000000602": "ja", "1000000000000000603": "zh" };
