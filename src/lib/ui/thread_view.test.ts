@@ -38,6 +38,13 @@ test("只有图片的没有原文；长文显示标题，不重复显示链接�
   assert.deepEqual(texts(render({ text: "@reader 谢谢", reply_prefix: "", translation: null }).node), ["@reader 谢谢"]);
 });
 
+test("末尾自动加的短链接不显示；去掉后没有文字的，原文与译文都不留空", () => {
+  const auto = "https://t.co/zz";
+  const translation = { ...POST.translation!, text: `@reader ${auto}` };
+  assert.deepEqual(texts(render({ text: `@reader ${auto}`, translation }).node), []);
+  assert.deepEqual(texts(render({ text: `@reader 正文 ${auto}`, translation }).node), ["正文"]);
+});
+
 test("被引用的帖子跟在这一条里", () => {
   const { node } = render({ quoted: { post_id: "7", posted_at: POST.posted_at, author: { rest_id: "9", handle: null, name: "某人" }, text: "引用", lang: null } });
   assert.ok(node.all("div").some((d) => d.attributes.get("data-xpie-quoted") === "7"));

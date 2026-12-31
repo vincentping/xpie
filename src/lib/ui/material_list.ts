@@ -85,10 +85,15 @@ export function renderCard(doc: Document, entry: MaterialEntry): Rendered {
   body.append(head);
   const { article } = entry;
   if (article !== null) body.append(el(doc, "span", "mat-title", excerpt(article.title) || t("article")));
-  if (entry.translation !== null) body.append(el(doc, "span", "mat-text", excerpt(expandLinks(entry.translation.text, entry.links))));
-  const original = el(doc, "span", entry.translation === null ? "mat-text" : "mat-text one", excerpt(expandLinks(ownText(entry), entry.links) || (article?.preview ?? "")));
-  if (entry.lang !== null) original.setAttribute("lang", entry.lang);
-  body.append(original);
+  const translation = excerpt(expandLinks(entry.translation?.text ?? "", entry.links));
+  if (translation !== "") body.append(el(doc, "span", "mat-text", translation));
+  const text = excerpt(expandLinks(ownText(entry), entry.links) || (article?.preview ?? ""));
+  // 只有图片的没有文字，不留空行。
+  if (text !== "") {
+    const original = el(doc, "span", translation === "" ? "mat-text" : "mat-text one", text);
+    if (entry.lang !== null) original.setAttribute("lang", entry.lang);
+    body.append(original);
+  }
 
   const foot = el(doc, "span", "mat-foot");
   if (article !== null) foot.append(el(doc, "span", "kind", article.full_text ? t("article") : t("articlePartial")));

@@ -4,12 +4,12 @@
 import type { TextLink } from "../workspace/material_format.ts";
 import type { IndexedThreadPost } from "../workspace/material_scan.ts";
 import { el, link } from "./dom.ts";
-import { linkedText } from "./linked_text.ts";
+import { linkedText, withoutAutoLinks } from "./linked_text.ts";
 import { formatTime, postUrl } from "./material_list.ts";
 import { renderQuoted } from "./quoted_view.ts";
 import { t } from "./text.ts";
 
-/** text 为 null：不显示原文（只有一个链接的长文帖子）。 */
+/** text 为 null：不显示原文（只有一个链接的长文帖子）。去掉末尾自动加的短链接后没有文字的也不显示。 */
 export type PostTexts = { text: string | null; lang: string | null; translation: string | null; target: string | null; links: readonly TextLink[] };
 
 export function renderTexts(doc: Document, data: PostTexts): HTMLElement[] {
@@ -22,8 +22,9 @@ export function renderTexts(doc: Document, data: PostTexts): HTMLElement[] {
     node.append(el(doc, "h3", "", title), body);
     return node;
   };
-  const parts = data.text === null ? [] : [part("data-xpie-original", t("original"), data.text, data.lang)];
-  if (data.translation !== null) parts.push(part("data-xpie-translation", t("translation"), data.translation, data.target));
+  const blank = (text: string): boolean => withoutAutoLinks(text, data.links).trim() === "";
+  const parts = data.text === null || blank(data.text) ? [] : [part("data-xpie-original", t("original"), data.text, data.lang)];
+  if (data.translation !== null && !blank(data.translation)) parts.push(part("data-xpie-translation", t("translation"), data.translation, data.target));
   return parts;
 }
 
@@ -38,8 +39,8 @@ export function renderThreadPost(doc: Document, post: IndexedThreadPost, positio
   // 开头由 X 自动加上的“@某人 ”网页上不显示，这里也不显示；译文开头也可能带着。
   const shown = (text: string): string => (text.startsWith(post.reply_prefix) ? text.slice(post.reply_prefix.length) : text);
   const text = shown(post.text);
-  // 只有图片的没有文字；长文的正文通常只是一个链接，有标题就不重复显示。
-  const empty = (post.article_title === null ? text : text.replace(/https:\/\/t\.co\/\w+/g, "")).trim() === "";
+  // 长文的正文通常只是一个链接，有标题就不重复显示。
+  const empty = post.article_title !== null && text.replace(/https:\/\/t\.co\/\w+/g, "").trim() === "";
   const texts = el(doc, "div", "detail-texts");
   texts.append(...renderTexts(doc, { text: empty ? null : text, lang: post.lang, translation: post.translation === null ? null : shown(post.translation.text), target: post.translation?.target ?? null, links: post.links }));
   node.append(texts);

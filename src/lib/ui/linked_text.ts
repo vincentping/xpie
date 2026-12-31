@@ -16,11 +16,27 @@ export function splitLinks(text: string, links: readonly TextLink[]): Array<{ te
     });
 }
 
-/** 列表中的一段文字：只换成真实网址，不能点（整条就是一个按钮）。 */
-export function expandLinks(text: string, links: readonly TextLink[]): string {
-  return splitLinks(text, links).map((part) => part.text).join("");
+/**
+ * 去掉正文末尾 X 自动加的短链接（指向帖子自己的图片、视频），连同前面的空白。
+ * 作者写的链接在 links 中有真实网址，遇到就停；不在末尾的不动，不能确定是不是自动加的。
+ */
+export function withoutAutoLinks(text: string, links: readonly TextLink[]): string {
+  const known = new Set(pickLinks(links, text).map((l) => l.url));
+  let rest = text;
+  for (;;) {
+    const trimmed = rest.trimEnd();
+    const last = /https:\/\/t\.co\/[A-Za-z0-9]+$/.exec(trimmed);
+    if (last === null || known.has(last[0])) return rest;
+    rest = trimmed.slice(0, last.index).trimEnd();
+  }
 }
 
+/** 列表中的一段文字：去掉末尾自动加的短链接，其余只换成真实网址，不能点（整条就是一个按钮）。 */
+export function expandLinks(text: string, links: readonly TextLink[]): string {
+  return splitLinks(withoutAutoLinks(text, links), links).map((part) => part.text).join("");
+}
+
+/** 详情中的一段文字：去掉末尾自动加的短链接，其余换成能点的真实网址。 */
 export function linkedText(doc: Document, text: string, links: readonly TextLink[]): Node[] {
-  return splitLinks(text, links).map((part) => (part.url === null ? doc.createTextNode(part.text) : link(doc, part.url, part.text)));
+  return splitLinks(withoutAutoLinks(text, links), links).map((part) => (part.url === null ? doc.createTextNode(part.text) : link(doc, part.url, part.text)));
 }

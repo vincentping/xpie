@@ -2,7 +2,7 @@
 
 import type { QuotedMeta } from "../workspace/material_format.ts";
 import { el, link } from "./dom.ts";
-import { linkedText } from "./linked_text.ts";
+import { linkedText, withoutAutoLinks } from "./linked_text.ts";
 import { authorName, formatTime, postUrl } from "./material_list.ts";
 import { t } from "./text.ts";
 
@@ -16,11 +16,13 @@ export function renderQuoted(doc: Document, quoted: QuotedMeta): HTMLElement {
   box.append(el(doc, "h3", "", t("quotedPost")), head);
   const title = quoted.article_title ?? null;
   if (title !== null) box.append(el(doc, "b", "", title));
-  // 长文帖子的正文通常只是一个指向长文的链接：有标题就不重复显示。
-  if (title === null || quoted.text.replace(/https:\/\/t\.co\/\w+/g, "").trim() !== "") {
+  const links = quoted.links ?? [];
+  // 只有图片的没有文字；长文帖子的正文通常只是一个指向长文的链接，有标题就不重复显示。
+  const text = title === null ? withoutAutoLinks(quoted.text, links) : quoted.text.replace(/https:\/\/t\.co\/\w+/g, "");
+  if (text.trim() !== "") {
     const body = el(doc, "div", "body");
     if (quoted.lang !== null) body.setAttribute("lang", quoted.lang);
-    body.append(...linkedText(doc, quoted.text, quoted.links ?? []));
+    body.append(...linkedText(doc, quoted.text, links));
     box.append(body);
   }
   return box;

@@ -6,6 +6,7 @@ import type { Host } from "../workspace/host.ts";
 import type { ActionType } from "../x/actions.ts";
 import type { MaterialEntry } from "../workspace/material_scan.ts";
 import { button, createListRenderer, el, showText } from "./dom.ts";
+import { expandLinks } from "./linked_text.ts";
 import { excerpt, formatTime, postUrl, renderCard } from "./material_list.ts";
 import { createThumbLoader } from "./media_urls.ts";
 import { draftSlot, writingStopped } from "./note_draft.ts";
@@ -111,7 +112,9 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
       head.append(outside(t("openPost"), postUrl(row)));
       item.append(head);
       if (row.text !== null && row.text !== "") item.append(el(doc, "div", "act-text", row.text));
-      if (row.post !== null && row.post !== "") item.append(el(doc, "div", "act-post", excerpt(row.post)));
+      // 记录里没有 links，分不清末尾的短链接是谁加的，一律不显示；只有短链接的不留空框。
+      const post = excerpt(expandLinks(row.post ?? "", []));
+      if (post !== "") item.append(el(doc, "div", "act-post", post));
       return item;
     }),
   );
