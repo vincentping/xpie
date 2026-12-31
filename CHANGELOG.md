@@ -2,13 +2,11 @@
 
 English | [简体中文](CHANGELOG_zh.md)
 
-If the two versions differ, the English one applies.
-
 Versions are numbered `0.x.y`: y goes up for fixes, x for new features. Release notes for users come with each release.
 
 ## 0.1.0 (2026-12-31)
 
-The first trial version. Needs Chrome 122 or later.
+The first trial version. Needs Chrome or Edge, version 122 or later.
 
 - Saving posts: click “Save post” on a post on X (or “Save quoted post” on the one it quotes) to save its text, author, link, images, GIFs and the translation X provides (Chinese or English) to a folder the user chose. For videos, click “Download video” after saving, or turn on automatic downloads.
 - Threads: when an author keeps replying to themselves, click “Save thread” on the post's own page to save the whole series as one item and read it in order in the side panel. If X has not shown all of it, XPie says it may be incomplete; click “Show replies” and complete it.

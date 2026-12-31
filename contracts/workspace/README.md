@@ -2,7 +2,7 @@
 
 English | [简体中文](README_zh.md)
 
-If the two versions differ, the English one applies. Changes to the contract are made in both versions together.
+Changes to the contract are made in both versions together.
 
 Status: `schema_version` 1 (final since 2026-12-22).
 

@@ -2,8 +2,6 @@
 
 English | [简体中文](trial_guide_zh.md)
 
-If the two versions differ, the English one applies.
-
 For version: 0.1.0
 
 XPie is a small tool in Chrome's side panel. It does two things:
