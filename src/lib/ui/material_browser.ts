@@ -62,8 +62,10 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
   list.append(top, bottom);
   const rows = (): number => (view === "list" ? cells.length : Math.ceil(cells.length / columns));
   const heightOf = (row: number): number => (view === "list" ? (heights.get(cells[row]!.key) ?? average) : rowHeight);
+  /** getBoundingClientRect 是屏幕像素，scrollTop、style.height 是放大前的：前者要除以它。Chromium 128 之前没有这个属性，那时前者也是放大前的，按 1 处理。 */
+  const scale = (): number => list.currentCSSZoom ?? 1;
   /** 列表第一行的顶部在 pane 内容中的位置。 */
-  const listTop = (): number => list.getBoundingClientRect().top - options.pane.getBoundingClientRect().top + options.pane.scrollTop;
+  const listTop = (): number => (list.getBoundingClientRect().top - options.pane.getBoundingClientRect().top) / scale() + options.pane.scrollTop;
   const gap = (): number => (view === "wall" ? parseFloat(win.getComputedStyle(list).rowGap) || 0 : 0);
   function measureColumns(): void {
     const now = list.clientWidth;
@@ -75,11 +77,12 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
   /** 量一下生成了的条目；返回有没有和原来的估计不同。 */
   function measure(): boolean {
     let changed = false;
+    const zoom = scale();
     if (view === "list") {
       let sum = 0;
       let count = 0;
       for (const [key, { node }] of nodes) {
-        const h = node.getBoundingClientRect().height;
+        const h = node.getBoundingClientRect().height / zoom;
         if (h <= 0) continue;
         if (heights.get(key) !== h) changed = true;
         heights.set(key, h);
@@ -89,7 +92,7 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
       if (count > 0) average = (average + sum / count) / 2;
     } else {
       const first = nodes.values().next().value;
-      const h = first === undefined ? 0 : first.node.getBoundingClientRect().height;
+      const h = first === undefined ? 0 : first.node.getBoundingClientRect().height / zoom;
       if (h > 0 && Math.abs(h + gap() - rowHeight) > 0.5) {
         rowHeight = h + gap();
         changed = true;
@@ -168,7 +171,10 @@ export function mountMaterialBrowser(doc: Document, win: Window & typeof globalT
     });
   };
   options.pane.addEventListener("scroll", schedule, { passive: true });
-  new win.ResizeObserver(schedule).observe(list);
+  const resized = new win.ResizeObserver(schedule);
+  resized.observe(list);
+  // 缩小后能看到的更多，列表的宽度却可能没变（宽布局中有上限）。
+  resized.observe(options.pane);
   // Tab 走到边上的一条时，浏览器把它滚进视野；接着补上它后面的条目。
   list.addEventListener("focusin", schedule);
 

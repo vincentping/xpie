@@ -8,15 +8,16 @@ import { mountMaterialBrowser } from "./material_browser.ts";
 import { openDetail, type MaterialDetail } from "./material_detail.ts";
 import { renderIncomplete } from "./material_list.ts";
 import { createThumbLoader } from "./media_urls.ts";
+import type { WideLayout } from "./panel_zoom.ts";
 import { t } from "./text.ts";
 
-export function mountMaterialPanel(doc: Document, win: Window & typeof globalThis, manager: ManagerHost, options: { openUser(author: MaterialEntry["author"]): void }): { render(): void; open(id: string): void } {
+export function mountMaterialPanel(doc: Document, win: Window & typeof globalThis, manager: ManagerHost, options: { wide: WideLayout; openUser(author: MaterialEntry["author"]): void }): { render(): void; open(id: string): void } {
   const { host } = manager;
+  const { wide } = options;
   const page = byId(doc, "mat");
   const box = byId(doc, "mat-detail");
   const status = byId(doc, "mat-progress");
   const pane = page.closest<HTMLElement>(".pane")!;
-  const wide = win.matchMedia("(min-width: 900px)");
   const thumbs = createThumbLoader(win, pane, host);
   let detail: MaterialDetail | null = null;
   /** 最近一次打开、返回的标记：保存备注时用户又点了别的，以最后一次为准。 */
@@ -47,6 +48,7 @@ export function mountMaterialPanel(doc: Document, win: Window & typeof globalThi
     detail?.close();
     detail = openDetail(doc, win, box, entry, {
       host,
+      wide,
       tags: browser.tags,
       run: manager.run,
       onBack: () => manager.run(back),

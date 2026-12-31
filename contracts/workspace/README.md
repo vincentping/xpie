@@ -26,7 +26,7 @@ A workspace is a folder the user has set aside for XPie. **Only the extension wr
 - Media are in their original file formats.
 - The search index and caches are in IndexedDB, not in the workspace, and can be fully rebuilt from it.
 - The root of the folder has a `README.md` written by the extension that describes the folder structure and file formats, for the user and any tool to read.
-- User settings are in `workspace.json`, not in browser storage; when changing computers, they move with the folder.
+- User settings are in `workspace.json`, not in browser storage; when changing computers, they move with the folder. The display size of the side panel depends on the screen; it is not one of these settings and is kept only in the browser.
 - `workspace_id` in `workspace.json` is generated at initialization and never changes; the write lock and the pending-write queue identify the workspace by it.
 - A workspace is used in only one browser profile on one computer at a time. Writing from several computers at once through a cloud drive is not supported.
 - If the folder the user chooses already has a `workspace.json`, it is recognized as an existing workspace: check `schema_version` (§8 decides whether to open, refuse or migrate), rebuild the index from the files, and do not initialize again.

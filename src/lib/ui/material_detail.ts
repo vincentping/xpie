@@ -15,12 +15,14 @@ import { bindMedia, type BoundMedia, type MediaElement } from "./media_urls.ts";
 import { isWindows, pathForCopy } from "./copy_path.ts";
 import { draftSlot, writingStopped } from "./note_draft.ts";
 import { createNoteEditor } from "./note_editor.ts";
+import type { WideLayout } from "./panel_zoom.ts";
 import { renderQuoted } from "./quoted_view.ts";
 import { live, reasonText, t } from "./text.ts";
 import { renderTexts, renderThreadPost, type PostTexts } from "./thread_view.ts";
 
 export type DetailOptions = {
   host: Host;
+  wide: WideLayout;
   /** 所有素材用过的标签，常用的在前。 */
   tags(): readonly string[];
   onBack(): void;
@@ -43,7 +45,7 @@ export type MaterialDetail = {
 const megabytes = (bytes: number): string => (bytes / 1048576).toFixed(1);
 
 export function openDetail(doc: Document, win: Window & typeof globalThis, box: HTMLElement, first: MaterialEntry, options: DetailOptions): MaterialDetail {
-  const { host, run } = options;
+  const { host, run, wide } = options;
   const id = first.post_id;
   let entry = first;
   let gone = false;
@@ -78,12 +80,11 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
   const bar = el(doc, "div", "detail-bar");
   // 窄布局中详情盖住列表，是“返回”；宽布局中列表就在旁边，是“关闭详情”。
   const backButton = button(doc, "", options.onBack, { control: "detail_back" });
-  const wide = win.matchMedia("(min-width: 900px)");
   const labelBack = (): void => {
     live(backButton, () => (backButton.textContent = wide.matches ? t("closeDetail") : t("back")));
   };
   labelBack();
-  wide.addEventListener("change", labelBack);
+  const stopLabel = wide.onChange(labelBack);
   bar.append(backButton);
   const goneLine = el(doc, "p", "error");
   goneLine.hidden = true;
@@ -474,7 +475,7 @@ export function openDetail(doc: Document, win: Window & typeof globalThis, box: 
     close() {
       closed = true;
       editor.close();
-      wide.removeEventListener("change", labelBack);
+      stopLabel();
       releaseMedia();
       box.hidden = true;
       box.replaceChildren();

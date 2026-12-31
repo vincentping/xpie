@@ -43,7 +43,8 @@
 - 文案见下文[“界面语言”](#界面语言)。
 - 主题：`<html data-theme="light|dark">`，设置为 `system` 时跟随系统并随系统变化。
 - 列表用 `ui/dom.ts` 的 `createListRenderer`：内容没变就不重新生成，否则下载进度等频繁的刷新会把用户正要点的按钮换掉。
-- 宽布局：只用 CSS 媒体查询 `min-width: 900px`（边栏中视口宽度就是边栏宽度），设置页分两栏，素材页与用户页为列表与详情两栏。
+- 宽布局：边栏宽度除以显示大小后够 900 像素时，`<html>` 上有 `wide` 类，设置页分两栏，素材页与用户页为列表与详情两栏。断点只在 `ui/panel_zoom.ts`；样式写在 `:root.wide` 与 `:root:not(.wide)` 中，代码用 `installPanelZoom` 返回的 `WideLayout`（`matches`、`onChange`），由 `manager.ts` 传给两个页面。
+- 显示大小：见[下文](#显示大小)。
 - 长文字折行，“开发”页的表格放在 `.scroll-x` 容器里横向滚动，页面本身没有横向滚动条。
 - 询问用 `ui/dialog.ts` 的 `askUser`（`<dialog>`，同一时间只有一个，Esc 等于取消），不用 `confirm`、`alert`。
 - 打开 `manager.html#debug` 时直接显示“开发”页并全部展开，随后去掉地址中的锚点：内容脚本只认地址恰好是 `manager.html` 的管理页（[messaging.md](messaging.md) §4b）。
@@ -63,6 +64,17 @@
 - **切换时不重新加载边栏**，正在写的备注与标签留在原处。每次刷新都重新生成的文字自然是新的；`createListRenderer` 在语言变了时重新生成；只生成一次的节点用 `ui/text.ts` 的 `live` 登记（`el`、`button` 的文字参数传函数即可），由 `localize` 重写。`<html lang>` 跟着变。
 - **已经写好的原因**：编辑没有成功的原因，换语言后改用同一类原因的概括（`reasonText`）；X 页面上由 Service Worker、管理页给出的原因换语言后去掉。队列中搁置任务的原因保持写下时的语言。
 - 不随界面语言变化的：工作空间中的文件、`console` 与“开发”页的日志、只在开发与测试构建中有的文字。
+
+## 显示大小
+
+代码：`ui/panel_zoom.ts`，由 `manager.ts` 在挂载各面板之前安装。浏览器的 Ctrl 加 + 只缩放当前网页，焦点在边栏里也一样，所以边栏自己拦下按键、放大界面。
+
+- 按键：Ctrl 或 Cmd、没有 Alt，加 `+`、`=` 放大，`-`、`_` 缩小，`0` 恢复。五档：90、100、110、125、150（%）。认出的按键都 `preventDefault()`，到头时也一样，否则缩放的是 X 页面。在 `window` 的捕获阶段处理，输入框、询问框、大图、首次设置、只读的边栏中都有效。焦点在浏览器画的边栏标题栏上时收不到按键。
+- 保存在扩展源 `localStorage` 的 `panel_zoom`，值不在五档中时按 100%；`localStorage` 存满时照常缩放，只是不保留。其他窗口的边栏经 `storage` 事件跟着变。不写工作空间，不进诊断信息，不发给网页。
+- 放大：在 `<html>` 上设 CSS `zoom`，同时设变量 `--zoom`。写界面时要注意：
+  - `vh`、`vw` 不随 `zoom` 变，一律写成 `calc(100vh / var(--zoom, 1))` 的形式。
+  - 媒体查询不看 `zoom`，按宽度的布局用 `wide` 类。
+  - `getBoundingClientRect` 是屏幕像素，`scrollTop`、`offsetHeight`、`style.height` 是放大前的像素；混着算时前者要除以 `currentCSSZoom`。这个属性从 Chromium 128 开始有，之前按 1 处理（122–127 没有实测）。
 
 ## 更新后的提醒
 
@@ -85,7 +97,7 @@
 | `store/` | 被动拦截结果的内存缓存与统计（`capture_cache.ts`，调试）；帖子缓存（`post_cache.ts`）与内容脚本内存中的最近帖子（`recent_posts.ts`）；用户缓存（`user_cache.ts`）；关注列表同步的结果（`social_cache.ts`）；扩展源 IndexedDB 的薄封装（`idb.ts`：目录句柄、待写队列、文件修改时间记录、帖子缓存、用户缓存、素材索引） | 下文、[workspace.md](workspace.md)、[materials.md](materials.md) |
 | `diagnostics/` | 诊断信息：事件、计数与报告；开发构建中导出调试数据（`debug_export.ts`） | [diagnostics.md](diagnostics.md)、下文 |
 | `i18n/` | 界面语言的判断、文案查找、标点与技术细节的写法，见[“界面语言”](#界面语言) |
-| `ui/` | 界面：管理页（见上文）；帖子上的“存素材”与下载按钮、XPie 标识、网页使用的设置；只在开发与测试构建中有的调试界面 | 管理页：`shell.ts`、`panel_state.ts`、`manager_host.ts`（创建 `host`、选择文件夹、监听队列与焦点）、`setup_page.ts`、`settings_page.ts`、`setting_controls.ts`、`material_panel.ts`、`material_browser.ts`、`material_list.ts`、`material_detail.ts`、`material_query.ts`、`users_panel.ts`、`user_detail.ts`、`people.ts`、`profile_watch.ts`、`note_editor.ts`、`note_saver.ts`、`media_urls.ts`、`dialog.ts`、`dom.ts`、`text.ts`；网页：`post_buttons.ts`、`page_settings.ts`；调试：`dev_page.ts`、`dev_page.html`、`dev_content.ts`、`capture_view.ts`、`social_view.ts`、`seen_list.ts`、`debug_write_button.ts`；`test_hooks.ts`（测试构建的入口，见 [operations.md](../operations.md) §6） |
+| `ui/` | 界面：管理页（见上文）；帖子上的“存素材”与下载按钮、XPie 标识、网页使用的设置；只在开发与测试构建中有的调试界面 | 管理页：`shell.ts`、`panel_state.ts`、`manager_host.ts`（创建 `host`、选择文件夹、监听队列与焦点）、`setup_page.ts`、`settings_page.ts`、`setting_controls.ts`、`panel_zoom.ts`、`material_panel.ts`、`material_browser.ts`、`material_list.ts`、`material_detail.ts`、`material_query.ts`、`users_panel.ts`、`user_detail.ts`、`people.ts`、`profile_watch.ts`、`note_editor.ts`、`note_saver.ts`、`media_urls.ts`、`dialog.ts`、`dom.ts`、`text.ts`；网页：`post_buttons.ts`、`page_settings.ts`；调试：`dev_page.ts`、`dev_page.html`、`dev_content.ts`、`capture_view.ts`、`social_view.ts`、`seen_list.ts`、`debug_write_button.ts`；`test_hooks.ts`（测试构建的入口，见 [operations.md](../operations.md) §6） |
 
 
 ### store/capture_cache.ts

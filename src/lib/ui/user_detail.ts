@@ -10,6 +10,7 @@ import { excerpt, formatTime, postUrl, renderCard } from "./material_list.ts";
 import { createThumbLoader } from "./media_urls.ts";
 import { draftSlot, writingStopped } from "./note_draft.ts";
 import { createNoteEditor } from "./note_editor.ts";
+import type { WideLayout } from "./panel_zoom.ts";
 import { personLabel, type Person } from "./people.ts";
 import { live, t } from "./text.ts";
 
@@ -19,6 +20,7 @@ const TYPE_LABELS: Record<ActionType, string> = { like: "actLike", unlike: "actU
 
 export type UserDetailOptions = {
   host: Host;
+  wide: WideLayout;
   tags(): readonly string[];
   onBack(): void;
   /** 标签或备注保存成功，或放弃了没有保存的修改。 */
@@ -47,7 +49,7 @@ export function profileUrl(person: Pick<Person, "rest_id" | "handle">): string {
 }
 
 export function openUserDetail(doc: Document, win: Window & typeof globalThis, box: HTMLElement, first: Person, options: UserDetailOptions): UserDetail {
-  const { host, run } = options;
+  const { host, run, wide } = options;
   let person = first;
   let materials: readonly MaterialEntry[] | null = null;
   let timelineMax = PAGE;
@@ -64,10 +66,9 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
 
   const bar = el(doc, "div", "detail-bar");
   const back = button(doc, "", options.onBack, { control: "user_back" });
-  const wide = win.matchMedia("(min-width: 900px)");
   const labelBack = (): void => void live(back, () => (back.textContent = wide.matches ? t("closeDetail") : t("back")));
   labelBack();
-  wide.addEventListener("change", labelBack);
+  const stopLabel = wide.onChange(labelBack);
   bar.append(back);
 
   const who = el(doc, "div", "detail-who");
@@ -194,7 +195,7 @@ export function openUserDetail(doc: Document, win: Window & typeof globalThis, b
     close() {
       editor.close();
       thumbs.reset();
-      wide.removeEventListener("change", labelBack);
+      stopLabel();
       box.hidden = true;
       box.replaceChildren();
     },

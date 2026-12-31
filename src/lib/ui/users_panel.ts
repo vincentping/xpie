@@ -10,6 +10,7 @@ import { byId, createListRenderer, el, showText } from "./dom.ts";
 import type { ManagerHost } from "./manager_host.ts";
 import { excerpt, formatTime } from "./material_list.ts";
 import { tagCounts } from "./material_query.ts";
+import type { WideLayout } from "./panel_zoom.ts";
 import { buildPeople, listPeople, withLatestName, type PeopleList, type Person, type PersonName } from "./people.ts";
 import { watchProfile } from "./profile_watch.ts";
 import { live, t } from "./text.ts";
@@ -23,8 +24,9 @@ const NAMES_WAIT_MS = 2000;
 
 type CardData = { id: string; name: string; handle: string | null; time: string; tags: readonly string[]; note: string; counts: string };
 
-export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, manager: ManagerHost, options: { users: UserCacheStore; openMaterial(postId: string): void }) {
+export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, manager: ManagerHost, options: { wide: WideLayout; users: UserCacheStore; openMaterial(postId: string): void }) {
   const { host } = manager;
+  const { wide } = options;
   const page = byId(doc, "users");
   const box = byId(doc, "users-detail");
   const search = byId<HTMLInputElement>(doc, "users-search");
@@ -60,7 +62,6 @@ export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, 
   let workspace: string | null = null;
   let granted = false;
 
-  const wide = win.matchMedia("(min-width: 900px)");
   const all = byId(doc, "users-all");
   const tools = byId(doc, "users-tools");
   new win.ResizeObserver(() => page.style.setProperty("--users-tools-h", `${tools.offsetHeight}px`)).observe(tools);
@@ -171,6 +172,7 @@ export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, 
     opened = { rest_id: next.rest_id, handle: next.handle, name: next.name };
     detail = openUserDetail(doc, win, box, personOf(opened), {
       host,
+      wide,
       tags: () => tagCounts(host.state.people.contacts).map((c) => c.tag),
       onBack: () => manager.run(back),
       onSettled: () => {
@@ -277,7 +279,7 @@ export function mountUsersPanel(doc: Document, win: Window & typeof globalThis, 
       if (await choose(null, () => (listing = true))) search.focus({ preventScroll: true });
     }),
   );
-  wide.addEventListener("change", () => void settle().catch(onError));
+  wide.onChange(() => void settle().catch(onError));
 
   // —— 用户缓存与活动标签页 ——
   async function readNames(): Promise<void> {

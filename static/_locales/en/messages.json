@@ -33,7 +33,7 @@
   "pausedDisk": { "message": "Saving is paused: your disk is full. Free up some space, then click “Retry”." },
   "missedInteractions": { "message": "Interactions not recorded: $1, starting $2. Too many were waiting to be written, or writing failed. Interactions are written to your folder while the side panel is open." },
   "updateTitle": { "message": "Updated to $1" },
-  "updateSummary": { "message": "Fixes and improvements." },
+  "updateSummary": { "message": "You can now zoom the side panel with Ctrl + and Ctrl -." },
   "updateLink": { "message": "What’s new" },
   "writeIssues": { "message": "Not saved: $1" },
   "heldHint": { "message": "Retry: continues with the file as it is now, adds only what is missing, and keeps your changes. Discard: drops this item and leaves the files in your folder as they are." },

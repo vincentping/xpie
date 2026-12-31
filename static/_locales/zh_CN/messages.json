@@ -33,7 +33,7 @@
   "pausedDisk": { "message": "写入暂停：磁盘空间不够。腾出空间后点“重试”。" },
   "missedInteractions": { "message": "有 $1 条互动没有记录，从 $2 开始。等待写入的互动积满了，或写入出错。平时打开边栏，互动就会写进文件夹。" },
   "updateTitle": { "message": "已更新到 $1" },
-  "updateSummary": { "message": "修复与改进。" },
+  "updateSummary": { "message": "边栏可以用 Ctrl +、Ctrl - 缩放了。" },
   "updateLink": { "message": "查看更新内容" },
   "writeIssues": { "message": "有 $1 条没有保存" },
   "heldHint": { "message": "重试：会按文件现在的内容继续，只补缺少的部分，不覆盖你的修改。放弃：不再保存这一条，不改动文件夹里的文件。" },

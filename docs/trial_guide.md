@@ -2,7 +2,7 @@
 
 English | [简体中文](trial_guide_zh.md)
 
-For version: 0.1.0
+For version: 0.2.0
 
 XPie is a small tool in Chrome's side panel. It does two things:
 
@@ -69,6 +69,7 @@ A new button with the XPie logo, “Save post”, appears under each post. Click
 - In the side panel you can search text, translations, tags, notes and authors, or show only images, GIFs or videos.
 - Click a saved post to see its text and translation, add tags and write a note. Press Enter after typing a tag; notes save automatically.
 - Drag the edge of the side panel to make it wider. When it is wide enough, the list and details appear side by side.
+- Text too small? Click inside the side panel, then press Ctrl with + to zoom in, - to zoom out, or 0 to reset (Cmd on Mac). Click the panel's content first: otherwise, or if you click the title bar at the very top, the X page zooms instead. The size is remembered in this browser, so set it again on a new computer.
 - Do not edit the files in the folder directly. To edit an image or video, copy it somewhere else first.
 - To post a saved video or image on X: open the saved post in the side panel and click “Copy path” next to the media. On X, click to upload, go to your XPie folder in the window that opens (from the second time on, it is usually already there), paste the path into the “File name” box and press Enter. The file is now selected. (Verified on Windows. On a Mac you can try pressing Cmd+Shift+G and then pasting; this has not been verified.)
 

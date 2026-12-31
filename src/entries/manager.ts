@@ -10,11 +10,15 @@ import { mountSettingControls } from "../lib/ui/setting_controls.ts";
 import { mountSettingsPage } from "../lib/ui/settings_page.ts";
 import { mountSetupPage } from "../lib/ui/setup_page.ts";
 import { createDraftRestorer } from "../lib/ui/note_draft.ts";
+import { installPanelZoom } from "../lib/ui/panel_zoom.ts";
 import { mountShell } from "../lib/ui/shell.ts";
 import { installTestHooks } from "../lib/ui/test_hooks.ts";
 import { localize, t } from "../lib/ui/text.ts";
 import { mountUpdateBanner } from "../lib/ui/update_banner.ts";
 import { mountUsersPanel } from "../lib/ui/users_panel.ts";
+
+/** 显示大小与宽窄布局：在挂载各面板之前。 */
+const wide = installPanelZoom(window, localStorage);
 
 /** 生成任何文字之前：页面中写好的文字与 <html lang> 跟着语言换。 */
 function applyLanguage(): void {
@@ -71,12 +75,14 @@ const settingsPage = mountSettingsPage(document, manager, {
 });
 // 两页互相打开：素材的作者 → 用户详情，用户存过的帖子 → 素材详情。
 const materials = mountMaterialPanel(document, window, manager, {
+  wide,
   openUser: (author) => {
     shell.show("users");
     users.open(author);
   },
 });
 const users = mountUsersPanel(document, window, manager, {
+  wide,
   users: idbUserCache,
   openMaterial: (id) => {
     shell.show("main");
