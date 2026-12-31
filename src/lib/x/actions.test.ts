@@ -100,3 +100,29 @@ test("自己写的正文：去掉回复开头自动加的 @ 与引用末尾的�
   assert.equal(parseCreatedPost(res({ create_tweet: {} })), null);
   assert.equal(parseCreatedPost("not json"), null);
 });
+
+test("自己写的正文：去掉末尾指向自己的图片、视频的短链接；用户自己写的链接不动", () => {
+  const text = (full_text: string, legacy: Record<string, unknown> = {}): string | undefined =>
+    parseCreatedPost(res({ create_tweet: { tweet_results: { result: { rest_id: "30", legacy: { full_text, ...legacy } } } } }))?.text;
+  const [photo, quoted, own] = ["https://t.co/pic1", "https://t.co/quo1", "https://t.co/own1"];
+  const entities = { media: [{ url: photo }], urls: [{ url: own, expanded_url: "https://example.com/" }] };
+  const quote = { entities, quoted_status_permalink: { url: quoted } };
+
+  assert.equal(text(`@someone 谢谢 ${photo}`, { entities, display_text_range: [9, 11] }), "谢谢");
+  // 引用带图：两个链接的先后不定。
+  assert.equal(text(`看这个 ${photo} ${quoted}`, quote), "看这个");
+  assert.equal(text(`看这个 ${quoted}\n${photo}`, quote), "看这个");
+  // 用户自己写的：在末尾的不动，前面的也就不在末尾；后面有自动加的，只去掉自动加的。
+  assert.equal(text(`看 ${own}`, quote), `看 ${own}`);
+  assert.equal(text(`看 ${photo} ${own}`, quote), `看 ${photo} ${own}`);
+  assert.equal(text(`看 ${own} ${photo}`, quote), `看 ${own}`);
+  // 只是开头相同的不算。
+  assert.equal(text(`看 ${photo}x`, quote), `看 ${photo}x`);
+  // 只有图片。
+  assert.equal(text(photo, { entities }), "");
+  assert.equal(text(`@someone ${photo}`, { entities, display_text_range: [9, 9] }), "");
+  // 字段缺失或结构不对：照原样，不影响这条记录。
+  for (const broken of [undefined, null, "x", {}, { media: null }, { media: {} }, { media: [null, 1, {}, { url: 5 }, { url: "" }] }]) {
+    assert.equal(text(`看 ${photo}`, { entities: broken }), `看 ${photo}`);
+  }
+});

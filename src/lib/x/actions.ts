@@ -69,7 +69,25 @@ export type CreatedPost = { text: string; reply_user_id: string | null; reply_ha
 
 const LEADING_MENTIONS = /^(?:@[A-Za-z0-9_]+\s+)+$/;
 
-/** 从 CreateTweet 的响应取自己写的正文；不是帖子对象时为 null。去掉 X 自动加的内容：回复开头的 @、引用末尾指向原帖的短链接。 */
+/** X 自动加在正文末尾的短链接：引用时指向原帖的，带图片、视频时指向它的。响应里标明了是哪几条。 */
+function autoLinks(legacy: Obj): Set<unknown> {
+  const media = obj(legacy.entities)?.media;
+  const urls = [obj(legacy.quoted_status_permalink)?.url, ...(Array.isArray(media) ? (media as unknown[]).map((m) => obj(m)?.url) : [])];
+  return new Set(urls.filter((url) => typeof url === "string"));
+}
+
+/** 去掉末尾属于 urls 的短链接，连同前面的空白；遇到别的就停，不会去掉用户自己写的。 */
+function withoutTrailing(text: string, urls: ReadonlySet<unknown>): string {
+  let rest = text;
+  for (;;) {
+    const trimmed = rest.trimEnd();
+    const last = /https:\/\/t\.co\/[A-Za-z0-9]+$/.exec(trimmed);
+    if (last === null || !urls.has(last[0])) return rest;
+    rest = trimmed.slice(0, last.index).trimEnd();
+  }
+}
+
+/** 从 CreateTweet 的响应取自己写的正文；不是帖子对象时为 null。去掉 X 自动加的内容：回复开头的 @、末尾指向原帖或自己的图片、视频的短链接。 */
 export function parseCreatedPost(responseBody: string): CreatedPost | null {
   const tweet = unwrapTweet(obj(obj(obj(obj(parseJson(responseBody))?.data)?.create_tweet)?.tweet_results)?.result);
   const legacy = obj(tweet?.legacy);
@@ -84,8 +102,7 @@ export function parseCreatedPost(responseBody: string): CreatedPost | null {
     const chars = Array.from(full);
     if (LEADING_MENTIONS.test(chars.slice(0, start as number).join(""))) text = chars.slice(start as number).join("");
   }
-  const link = obj(legacy.quoted_status_permalink)?.url;
-  if (typeof link === "string" && link !== "" && text.endsWith(link)) text = text.slice(0, -link.length).trimEnd();
+  text = withoutTrailing(text, autoLinks(legacy));
   const handle = legacy.in_reply_to_screen_name;
   return { text, reply_user_id: id(legacy.in_reply_to_user_id_str), reply_handle: typeof handle === "string" && handle !== "" ? handle : null };
 }
