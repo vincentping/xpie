@@ -133,7 +133,7 @@ page_bridge → 内容脚本：解析响应（lib/x/timeline.ts，帖子带 lang
 - 长文中嵌入的帖子没有按钮：在另一条帖子的 article 里面的，或 ID 在当前长文的正文中的。长文页面上还不知道嵌入了哪些帖子时（只见过摘要），帖子卡片都不挂。
 - 这条帖子：操作栏后面挂一个 Shadow DOM（产品构建 closed，测试构建 open），依次是 XPie 标识、主按钮、下载按钮、整串按钮、“译”“注”标记、状态文字与提示；纯媒体帖子同样有。按钮带 `data-xpie-action="save|download|save_thread"`。各种情况下的文字与点击结果见下面三节。
 - 引用卡片：`recent_posts` 中主帖的 `quoted_post_id` 不为空、且被引用的帖子带媒体时，卡片后面挂一组同样的按钮（没有整串按钮；另带 `data-xpie-quote="true"`），`post_id` 为被引用的帖子；不显示“译”“注”。
-- XPie 标识（`ui/logo.ts`，`data-xpie-logo`）：SVG，蓝底圆角方块加白色字母“P”，换正式图标只改这个文件的 `SHAPES`。没有按钮、标记和状态文字时不显示。
+- XPie 标识（`ui/logo.ts`，`data-xpie-logo`）：SVG，花边的派，顶上两道交叉的刀痕露出莓红色的馅，与 `static/icons/` 的图标是同一个图形，换图标时两处一起换。没有按钮、标记和状态文字时不显示。
 - 回显：新挂上的帖子 ID（含引用卡片的）攒 300 毫秒发一次 `query_marks`（`messaging/mark_requests.ts` 的 `createMarksBatcher`：不超过 [messaging.md](messaging.md) §4a1 的个数与频率，查过的不再查）。之后在本页保存、下载时按 `material_progress` 更新，不重新查：`saved` 后标为已存，媒体进度带来 `video_missing`、`gif_missing`，两种都带 `article_partial`；开始下载时就发一次进度，下载按钮随即去掉，失败或超过上限时再出现。在边栏中下载、删除不通知网页，刷新后才更新。
 - X 复用 article 元素：每次扫描重新取 ID，变了就重挂。
 - 点击只认 `event.isTrusted`（`trustedOnly`）；外层拦截点击、指针、键盘事件的冒泡，避免触发 X 打开帖子。
