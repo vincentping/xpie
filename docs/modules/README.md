@@ -31,7 +31,7 @@
 | `setup` | 首次设置，一页：选择文件夹、小提示；选好文件夹、知道本页能不能写入后才出现“开始使用” | `ui/setup_page.ts` |
 | `main` | 素材页：搜索与筛选、列表或媒体墙、详情、下载进度、未完成的保存（[materials.md](materials.md) §7） | `ui/material_panel.ts`、`ui/material_browser.ts`、`ui/material_detail.ts` |
 | `users` | “用户”页：正在看的人、搜索、列表、详情（[users.md](users.md) §5） | `ui/users_panel.ts`、`ui/user_detail.ts` |
-| `settings` | 齿轮进入，有返回：工作空间、下载、X 页面、互动记录、外观、权限说明、诊断信息、关于（版本号、项目主页与 GitHub 的链接、反馈方式、诊断信息的位置） | `ui/settings_page.ts`、`ui/setting_controls.ts` |
+| `settings` | 齿轮进入，有返回：工作空间、下载、X 页面、互动记录、外观、权限说明、诊断信息、关于（版本号；项目主页与 GitHub 各一行，写出完整地址；反馈方式，其中的 `@totoismi` 是链接；诊断信息的位置） | `ui/settings_page.ts`、`ui/setting_controls.ts` |
 | `dev` | “开发”页，只在开发与测试构建中有 | `ui/dev_page.ts`、`ui/dev_page.html` |
 
 - 同一时间只有一个视图可见，由 `ui/shell.ts` 切换；判断（第一个视图、红点、暂停时的按钮、主题）是纯函数，在 `ui/panel_state.ts`。

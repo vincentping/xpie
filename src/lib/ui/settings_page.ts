@@ -2,14 +2,34 @@
 
 import type { ExternalChange } from "../workspace/file_stamps.ts";
 import type { ForeignTask } from "../workspace/write_queue.ts";
+import { colon } from "../i18n/index.ts";
 import { diagnosticsFileName } from "../diagnostics/diagnostics.ts";
 import { askUser } from "./dialog.ts";
 import { button, byId, createListRenderer, el, saveFile, showText } from "./dom.ts";
 import type { ManagerHost } from "./manager_host.ts";
 import { postLabel } from "./shell.ts";
-import { t } from "./text.ts";
+import { live, t } from "./text.ts";
 
 const PERMISSION: Record<string, string> = { granted: "permissionGranted", prompt: "permissionPrompt", denied: "permissionDenied" };
+
+const PROJECT_URL = "https://vincentping.com/projects/xpie";
+const GITHUB_URL = "https://github.com/vincentping/xpie";
+
+/** “关于”中的一行：text 是整行文字，其中的 link.shown 显示为链接。换语言后重新生成。 */
+function linkLine(doc: Document, id: string, link: { name: string; href: string; shown: string }, text: () => string): void {
+  live(byId(doc, id), (line) => {
+    const whole = text();
+    const at = whole.indexOf(link.shown);
+    if (at === -1) throw new Error(`#${id} 的文字中没有 ${link.shown}`);
+    const a = doc.createElement("a");
+    a.href = link.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = link.shown;
+    a.setAttribute("data-xpie-link", link.name);
+    line.replaceChildren(whole.slice(0, at), a, whole.slice(at + link.shown.length));
+  });
+}
 
 export function mountSettingsPage(
   doc: Document,
@@ -77,6 +97,9 @@ export function mountSettingsPage(
     }),
   );
   byId(doc, "about-version").textContent = options.version;
+  linkLine(doc, "about-project", { name: "about_project", href: PROJECT_URL, shown: PROJECT_URL }, () => t("aboutProject") + colon(PROJECT_URL));
+  linkLine(doc, "about-github", { name: "about_github", href: GITHUB_URL, shown: GITHUB_URL }, () => t("aboutGithub") + colon(GITHUB_URL));
+  linkLine(doc, "about-feedback", { name: "about_feedback", href: "https://x.com/totoismi", shown: "@totoismi" }, () => t("aboutFeedback"));
 
   // —— 诊断信息：查看的与导出的是同一种报告，导出时重新生成 ——
   const details = byId<HTMLDetailsElement>(doc, "diag-details");

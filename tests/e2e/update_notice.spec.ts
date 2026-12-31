@@ -100,16 +100,30 @@ test("同一个版本重新加载：没有圆点，没有提示", async () => {
   expect(await icon()).toEqual(["", "Open XPie"]);
 });
 
-test("“关于”中有版本号、项目主页与 GitHub 地址，在新标签页打开", async () => {
+test("“关于”：版本号；项目主页与 GitHub 写出完整地址；@totoismi 是链接；都在新标签页打开，换语言后仍在", async () => {
   const manager = await setUp();
   await control(manager, "open_settings").click();
   const { version } = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8")) as { version: string };
   await expect(manager.locator("#about-version")).toHaveText(version);
-  for (const [name, href] of [["about_project", PROJECT], ["about_github", GITHUB]] as const) {
-    const link = manager.locator(`a[data-xpie-link="${name}"]`);
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", href);
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", /noopener/);
-  }
+
+  const check = async (project: string, github: string, feedback: string): Promise<void> => {
+    for (const [name, href, text, line] of [
+      ["about_project", PROJECT, PROJECT, project],
+      ["about_github", GITHUB, GITHUB, github],
+      ["about_feedback", "https://x.com/totoismi", "@totoismi", feedback],
+    ] as const) {
+      const link = manager.locator(`a[data-xpie-link="${name}"]`);
+      await expect(link).toHaveCount(1);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveText(text);
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      // 整行的文字：标签、冒号与链接。
+      await expect(link.locator("xpath=..")).toHaveText(line);
+    }
+  };
+  await check(`Project page: ${PROJECT}`, `GitHub: ${GITHUB}`, "For problems or suggestions, send a direct message to @totoismi on X.");
+  await manager.locator('[data-xpie-setting="language"]').selectOption("zh_CN");
+  await check(`项目主页：${PROJECT}`, `GitHub：${GITHUB}`, "遇到问题或有建议，请在 X 上私信 @totoismi。");
 });
