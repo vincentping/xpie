@@ -30,6 +30,8 @@ This is the recommended way; XPie then updates itself.
 2. Click the puzzle icon in the toolbar and pin XPie.
 3. **Reload any X pages that are already open.**
 
+If Enhanced protection is on in Chrome, you may see “This extension is not trusted by Enhanced Safe Browsing” when installing. It means XPie is not yet on Chrome's trusted list, not that a problem was found. If you opened the store from the link above, you can click “Continue to install”.
+
 If you use both Chrome and Edge, do not let them use the same XPie folder at the same time.
 
 ### From a zip file
