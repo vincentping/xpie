@@ -2,11 +2,15 @@
 
 [English](README.md) | 简体中文
 
-XPie 是给 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用的帖子，一键把原文、图片视频和 X 提供的译文（中文或英文）存进自己电脑上的一个文件夹；浏览时，X 页面上标出哪些帖子存过，边栏里显示自己给正在看的人写的备注、和他的互动、存过的他的帖子。
+XPie 是给 X（Twitter）创作者用的免费开源 Chrome / Edge 扩展。在 X 上刷到有用的帖子，一键把原文、图片、动图（GIF）和 X 提供的译文（中文或英文）存进自己电脑上的一个文件夹。视频再点一下就能下载，也可以设为自动下载。作者连着发的一串帖子，也能一次存下，以后按顺序连着读。
+
+浏览时，X 页面上标出哪些帖子存过，边栏里显示自己给正在看的人写的备注、和他的互动、存过的他的帖子。
 
 - 数据只在自己的电脑上：没有账号，没有服务器，不上传，不统计。文件是普通的 JSON 和媒体文件，附[格式说明](contracts/workspace/README_zh.md)。
 - 只做必须在 X 网页上做的事；不自动关注、点赞、转发、回复或发帖。
 - 使用时只需要电脑版 Chrome 或 Edge，122 或更新的版本。界面有简体中文与英文，默认跟随浏览器的语言，可以在设置中切换。
+- X 改版后，部分功能可能暂时失效，已经存下的内容不受影响。X 对第三方扩展没有承诺，不能保证完全没有账号风险。
+- 只在 Windows 上测试过，macOS 还没有验证。
 
 项目主页：<https://vincentping.com/cn/projects/xpie>。XPie 由个人开发，与 X 公司没有关系。
 
@@ -15,8 +19,8 @@ XPie 是给 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用�
 1. 打开自己浏览器对应的商店页面，添加 XPie：
    - **Chrome**：[Chrome 应用商店](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
    - **Edge**：[Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
-2. 打开 [x.com](https://x.com) 并登录；已经打开的页面要刷新。
-3. 点工具栏的 XPie 图标，在边栏中选择一个新建的空文件夹，用来放存下的帖子。再刷新一次 X 页面，帖子下面就会出现“存素材”按钮。
+2. 打开 [x.com](https://x.com) 并登录，点工具栏的 XPie 图标，新建一个空文件夹，用来存素材。
+3. 刷新 X 页面，在帖子下面点“存素材”。
 
 其他用法见[使用说明](docs/trial_guide_zh.md)。打不开商店时，可以[用压缩包安装](docs/trial_guide_zh.md#用压缩包安装)。
 

@@ -2,11 +2,15 @@
 
 English | [简体中文](README_zh.md)
 
-XPie is a Chrome extension for people who create on X (Twitter). When you come across a useful post, one click saves its text, images, videos and the translation X provides (Chinese or English) to a folder on your own computer. As you browse, X pages show which posts you have saved, and the side panel shows your notes about the person you are viewing, your interactions with them, and the posts of theirs you have saved.
+XPie is a free, open-source Chrome and Edge extension for people who create on X (Twitter). When you come across a useful post, one click saves its text, images, GIFs and the translation X provides (Chinese or English) to a folder on your own computer. Videos take one more click, or can be downloaded automatically. You can also save a whole thread at once and read it in order later.
+
+As you browse, X pages show which posts you have saved, and the side panel shows your notes about the person you are viewing, your interactions with them, and the posts of theirs you have saved.
 
 - Your data stays on your own computer: no account, no server, no uploads, no analytics. The files are ordinary JSON and media files, and their [format is documented](contracts/workspace/README.md).
 - XPie only does what has to be done on X pages. It never follows, likes, reposts, replies or posts for you.
 - To use it, all you need is desktop Chrome or Edge, version 122 or later. The interface comes in English and Simplified Chinese. It follows your browser's language by default, and you can change it in the settings.
+- When X changes its site, some features may stop working for a while; what you have already saved is not affected. X makes no promises about third-party extensions, so using one may carry some risk to your account.
+- Tested on Windows only; not yet verified on macOS.
 
 Project page: <https://vincentping.com/projects/xpie>. XPie is made by an individual developer and is not affiliated with X Corp.
 
@@ -15,8 +19,8 @@ Project page: <https://vincentping.com/projects/xpie>. XPie is made by an indivi
 1. Open the store page for your browser and add XPie:
    - **Chrome**: [Chrome Web Store](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
    - **Edge**: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
-2. Open [x.com](https://x.com) and log in. Reload the page if it was already open.
-3. Click the XPie icon in the toolbar, then choose a new, empty folder for your saved posts in the side panel. Reload the X page once more, and “Save post” appears under each post.
+2. Open [x.com](https://x.com) and log in, click the XPie icon in the toolbar, and create a new, empty folder for your saved posts.
+3. Reload the X page and click “Save post” under a post.
 
 See the [user guide](docs/trial_guide.md) for everything else. If you can't open the store, you can [install from a zip file](docs/trial_guide.md#from-a-zip-file).
 
