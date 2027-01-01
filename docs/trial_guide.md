@@ -20,7 +20,21 @@ Your data stays on your computer and is not uploaded. See the [privacy policy](p
 
 ## Install
 
+### From the Chrome Web Store or Microsoft Edge Add-ons
+
+This is the recommended way; XPie then updates itself.
+
+1. Open the store page for your browser and click the button to add XPie:
+   - Chrome: [Chrome Web Store](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
+   - Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
+2. Click the puzzle icon in the toolbar and pin XPie.
+3. **Reload any X pages that are already open.**
+
+If you use both Chrome and Edge, do not let them use the same XPie folder at the same time.
+
 ### From a zip file
+
+Most people don't need this. Use it if you can't open the store, or want a new version that is still waiting for store review.
 
 1. Download the latest `xpie_<version>.zip` from [Releases](https://github.com/vincentping/xpie/releases). Create a folder for the XPie program, for example `XPie app`, and unzip the file into it. **Do not move or delete this folder after installing**, or XPie will stop working.
 2. Type `chrome://extensions` in Chrome's address bar and press Enter.
@@ -28,12 +42,6 @@ Your data stays on your computer and is not uploaded. See the [privacy policy](p
 4. Click “Load unpacked” and choose the folder you just unzipped into (you can see `manifest.json` in it).
 5. Click the puzzle icon in the toolbar and pin XPie.
 6. **Reload any X pages that are already open.**
-
-### From the Chrome Web Store or Microsoft Edge Add-ons
-
-Not available yet. Once it is, open the store link for your browser, click the button to add XPie, then reload any X pages that are already open.
-
-If you use both Chrome and Edge, do not let them use the same XPie folder at the same time.
 
 ## First use
 

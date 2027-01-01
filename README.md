@@ -12,7 +12,7 @@ Project page: <https://vincentping.com/projects/xpie>. XPie is made by an indivi
 
 ## Status
 
-Download the latest zip file from [Releases](https://github.com/vincentping/xpie/releases). See the [changelog](CHANGELOG.md) for features, the [user guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the user guide for problems we know about.
+Install XPie from the [Chrome Web Store](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd). Zip files are on the [Releases](https://github.com/vincentping/xpie/releases) page. See the [changelog](CHANGELOG.md) for features, the [user guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the user guide for problems we know about.
 
 ## Build from source
 

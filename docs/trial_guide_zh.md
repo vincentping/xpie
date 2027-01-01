@@ -20,7 +20,21 @@ XPie 是 Chrome 浏览器边栏里的小工具，做两件事：
 
 ## 安装
 
+### 从 Chrome 商店或 Edge 加载项商店安装
+
+推荐用这个办法，以后会自动更新。
+
+1. 打开自己浏览器对应的商店页面，点添加扩展的按钮：
+   - Chrome：[Chrome 应用商店](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
+   - Edge：[Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
+2. 点工具栏的拼图图标，把 XPie 固定到工具栏。
+3. **刷新已经打开的 X 页面。**
+
+Chrome 和 Edge 都用的话，不要让它们同时使用同一个素材文件夹。
+
 ### 用压缩包安装
+
+一般用不到。商店打不开，或想先用上还在等商店审核的新版本时，用这个办法。
 
 1. 从 [Releases](https://github.com/vincentping/xpie/releases) 下载最新的 `xpie_<版本号>.zip`。新建一个文件夹放 XPie 程序，例如 `XPie程序`，把压缩包解压到里面。**安装后不要移动或删除它**，否则 XPie 会失效。
 2. 在 Chrome 地址栏输入 `chrome://extensions`，按回车。
@@ -28,12 +42,6 @@ XPie 是 Chrome 浏览器边栏里的小工具，做两件事：
 4. 点“加载已解压的扩展程序”，选择刚才解压的文件夹（里面能看到 `manifest.json`）。
 5. 点工具栏的拼图图标，把 XPie 固定到工具栏。
 6. **刷新已经打开的 X 页面。**
-
-### 从 Chrome 商店或 Edge 加载项商店安装
-
-还没有上架。上架后，打开自己浏览器对应的商店链接，点添加扩展的按钮，然后刷新已经打开的 X 页面。
-
-Chrome 和 Edge 都用的话，不要让它们同时使用同一个素材文件夹。
 
 ## 第一次使用
 

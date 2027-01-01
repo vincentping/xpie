@@ -12,7 +12,7 @@ XPie 是给 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用�
 
 ## 状态
 
-最新的压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[使用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见使用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
+从 [Chrome 应用商店](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)或 [Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)安装；压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[使用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见使用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
 
 ## 从源码构建
 
