@@ -54,7 +54,6 @@ async function openManager(): Promise<Page> {
 async function setUp(): Promise<Page> {
   const manager = await openManager();
   await control(manager, "choose_folder").click();
-  await control(manager, "start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toBeVisible();
   return manager;
 }

@@ -79,7 +79,6 @@ test.beforeEach(async () => {
   }, WS);
   await manager.goto(`chrome-extension://${extensionId}/manager.html`);
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toBeVisible();
   await writeContact(NOTED, "以前写过的备注");
   await manager.reload();

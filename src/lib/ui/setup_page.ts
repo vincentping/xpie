@@ -1,25 +1,13 @@
-// 首次设置：一页。只有选择文件夹；选好才出现“开始使用”。
+// 首次设置：一页，只有选择文件夹。选好后由 shell.ts 自动进入素材页；没有选成时在这里说明原因。
 
 import { byId, showText } from "./dom.ts";
 import type { ManagerHost } from "./manager_host.ts";
-import { canStart } from "./panel_state.ts";
-import { t } from "./text.ts";
 
-export function mountSetupPage(doc: Document, manager: ManagerHost, options: { chooseFolder(): void; onStart(): void }): { render(problem: string): void } {
-  const choose = byId(doc, "setup-choose");
-  const start = byId(doc, "setup-start");
-  choose.addEventListener("click", options.chooseFolder);
-  start.addEventListener("click", options.onStart);
+export function mountSetupPage(doc: Document, manager: ManagerHost, options: { chooseFolder(): void }): { render(problem: string): void } {
+  byId(doc, "setup-choose").addEventListener("click", options.chooseFolder);
   return {
     render(problem) {
-      const { state } = manager.host;
-      const { workspace } = state;
-      const unexpected = manager.actionError();
-      choose.textContent = t(workspace === null ? "chooseFolder" : "chooseAnother");
-      showText(byId(doc, "setup-chosen"), workspace === null ? "" : t("setupChosen", workspace.name));
-      showText(byId(doc, "setup-error"), problem !== "" ? problem : unexpected);
-      byId(doc, "setup-read-only").hidden = state.lock !== "waiting";
-      start.hidden = !canStart(state);
+      showText(byId(doc, "setup-error"), problem !== "" ? problem : manager.actionError());
     },
   };
 }

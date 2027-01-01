@@ -80,7 +80,6 @@ test.beforeEach(async ({ materialCount }) => {
     }
   }, [WS, files(materialCount)] as const);
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toContainText("Shipping is a feature", { timeout: 15_000 });
 });
 test.afterEach(async () => {
@@ -120,7 +119,6 @@ test("换电脑：扩展数据清空后全程断网，选中原文件夹能按�
   await manager.reload();
   await expect(manager.locator('[data-xpie-view="setup"]')).toBeVisible();
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(card(HTML)).toHaveCount(1);
   await control("search").fill("冷门标签");

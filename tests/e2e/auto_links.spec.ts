@@ -95,7 +95,6 @@ test.beforeEach(async () => {
     }
   }, [WS, FILES] as const);
   await manager.locator('[data-xpie-control="choose_folder"]').click();
-  await manager.locator('[data-xpie-control="start"]').click();
   await expect(card(MAIN)).toBeVisible({ timeout: 15_000 });
 });
 test.afterEach(async () => {

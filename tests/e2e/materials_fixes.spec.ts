@@ -91,7 +91,6 @@ test.beforeEach(async () => {
     }
   }, [WS, files()] as const);
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toContainText("Photo post", { timeout: 15_000 });
   await control("search").fill("规模素材");
   await expect(manager.locator("#mat-found")).toContainText(String(SCALE), { timeout: 15_000 });

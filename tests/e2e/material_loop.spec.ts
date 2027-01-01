@@ -218,7 +218,7 @@ test("X 自带中文译文的帖子：收藏时一起保存，详情中按文本
   await waitDownloaded(manager, P602);
   expect(await readFile(manager, `materials/x/${P602}/note.json`)).toBeNull();
 
-  await manager.reload(); // 没有点“开始使用”，重新打开后直接进素材页
+  await manager.reload(); // 已有工作空间，重新打开后直接进素材页
   await manager.locator(`[data-xpie-material="${P603}"]:visible`).first().click();
   await expect(manager.locator("[data-xpie-translation]")).toContainText("第二行 <b>不是标签</b>");
   await expect(manager.locator("[data-xpie-translation] b")).toHaveCount(0);
@@ -292,7 +292,7 @@ test("打开“自动下载视频”后，存素材就下载视频，不出现�
   test.fixme(!ONE_BUTTON, "待实现");
   await routeVideo();
   const manager = await openManager("ws_auto_video");
-  await manager.reload(); // 没有点“开始使用”，重新打开后直接进素材页
+  await manager.reload(); // 已有工作空间，重新打开后直接进素材页
   await manager.locator('[data-xpie-control="open_settings"]').click();
   await manager.locator('[data-xpie-setting="auto_download_video"]:visible').check();
   await expect.poll(async () => JSON.parse((await orNull(readFile(manager, "workspace.json"))) ?? "{}").settings?.auto_download_video).toBe(true);

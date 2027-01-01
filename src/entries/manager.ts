@@ -67,7 +67,7 @@ const chooseFolder = (): void =>
     render();
   });
 const shell = mountShell(document, window, manager, { version, chooseFolder });
-const setup = mountSetupPage(document, manager, { chooseFolder, onStart: () => shell.enter() });
+const setup = mountSetupPage(document, manager, { chooseFolder });
 const settingsPage = mountSettingsPage(document, manager, {
   version,
   chooseFolder,

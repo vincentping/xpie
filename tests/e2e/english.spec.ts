@@ -68,7 +68,6 @@ async function openManager(): Promise<Page> {
 }
 async function setUp(manager: Page): Promise<void> {
   await control(manager, "choose_folder").click();
-  await control(manager, "start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toBeVisible();
 }
 async function openX(): Promise<Page> {
@@ -129,8 +128,12 @@ test("浏览器是英文：首次设置、存帖子、列表与详情、用户�
   expect(await manager.evaluate(() => chrome.i18n.getUILanguage())).toMatch(/^en/);
   await expect(manager.locator("html")).toHaveAttribute("lang", "en");
   await expect(control(manager, "choose_folder").first()).toBeVisible();
+  for (const text of ["XPie only reads and writes files in this folder.", "Used XPie before?", "you can turn this off in the settings", "is not uploaded"]) {
+    await expect(manager.locator('[data-xpie-view="setup"]')).toContainText(text);
+  }
   await expectEnglish(body(manager));
   await setUp(manager);
+  await expect(manager.locator('[data-xpie-view="main"]')).toContainText("reload the X page");
   await expectEnglish(body(manager));
 
   const x = await openX();

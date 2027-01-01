@@ -85,7 +85,6 @@ test.beforeEach(async ({ materialCount }) => {
     }
   }, [WS, files(materialCount)] as const);
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator('[data-xpie-view="main"]')).toContainText("Shipping is a feature", { timeout: 15_000 });
 });
 test.afterEach(async () => {

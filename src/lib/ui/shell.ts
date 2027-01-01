@@ -6,7 +6,7 @@ import type { HeldTask, PostSummary } from "../workspace/write_queue.ts";
 import { askUser } from "./dialog.ts";
 import { button, byId, createListRenderer, el, showText } from "./dom.ts";
 import type { ManagerHost } from "./manager_host.ts";
-import { attentionReasons, firstView, pauseActions, themeOf, type ViewName } from "./panel_state.ts";
+import { attentionReasons, canStart, firstView, pauseActions, themeOf, type ViewName } from "./panel_state.ts";
 import { formatTime } from "./material_list.ts";
 import { t } from "./text.ts";
 
@@ -20,8 +20,6 @@ export type Shell = {
   render(): void;
   show(view: ViewName): void;
   current(): ViewName | null;
-  /** 首次设置完成，进入素材页。 */
-  enter(): void;
   /** 加一个页签（“开发”页，只在开发与测试构建中用）。 */
   addTab(view: ViewName, label: string): void;
 };
@@ -127,10 +125,10 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
     const { state } = host;
     if (!entered) {
       const first = firstView(state, manager.started());
-      // 首次设置中选好文件夹后仍留在这一页，等用户点“开始使用”。
-      if (first === "main" && view !== "setup") {
+      // 首次设置中选好文件夹后自动进入素材页；没有选成时 workspace 仍为 null，留在这一页。“开发”页上不切走。
+      if (view === "setup" ? canStart(state) : first === "main") {
         entered = true;
-        view ??= "main";
+        if (view !== "dev") view = "main";
       } else if (first === "setup") view ??= "setup";
     }
     doc.documentElement.dataset.theme = themeOf(state.settings.theme, systemDark.matches);
@@ -176,10 +174,6 @@ export function mountShell(doc: Document, win: Window & typeof globalThis, manag
     render,
     show,
     current: () => view,
-    enter() {
-      entered = true;
-      show("main");
-    },
     addTab(name, label) {
       labels.set(name, () => label);
       const tab = button(doc, label, () => {});

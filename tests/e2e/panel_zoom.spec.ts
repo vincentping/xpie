@@ -74,7 +74,6 @@ test.beforeEach(async () => {
     );
   }, [WS, files(photo)] as const);
   await control("choose_folder").click();
-  await control("start").click();
   await expect(manager.locator(`[data-xpie-material="${PHOTO}"]`)).toBeVisible({ timeout: 15_000 });
 });
 test.afterEach(async () => {

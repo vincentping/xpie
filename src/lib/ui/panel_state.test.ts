@@ -38,7 +38,7 @@ test("暂停横条的按钮按原因给", () => {
   assert.deepEqual(pauseActions("disk"), { restore: false, choose: false, retry: true });
 });
 
-test("主题、能不能改设置、“开始使用”何时出现", () => {
+test("主题、能不能改设置、首次设置何时完成", () => {
   assert.deepEqual([themeOf("system", true), themeOf("system", false), themeOf("light", true), themeOf("dark", false)], ["dark", "light", "light", "dark"]);
   assert.deepEqual((["none", "waiting", "held"] as const).map((lock) => canEditSettings({ lock })), [false, false, true]);
   assert.equal(canStart({ workspace: null, lock: "none", paused: null }), false);

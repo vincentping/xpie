@@ -40,7 +40,7 @@ export function canEditSettings(state: Pick<HostState, "lock">): boolean {
   return state.lock === "held";
 }
 
-/** 首次设置中“开始使用”何时出现：文件夹选好，并且知道本页能不能写入（或已经知道有问题）。 */
+/** 首次设置何时完成、自动进入素材页：文件夹选好，并且知道本页能不能写入（或已经知道有问题）。 */
 export function canStart(state: Pick<HostState, "workspace" | "lock" | "paused">): boolean {
   return state.workspace !== null && (state.lock !== "none" || state.paused !== null);
 }
