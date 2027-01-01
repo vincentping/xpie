@@ -10,9 +10,15 @@ XPie 是给 X（Twitter）创作者用的 Chrome 扩展。在 X 上刷到有用�
 
 项目主页：<https://vincentping.com/cn/projects/xpie>。XPie 由个人开发，与 X 公司没有关系。
 
-## 状态
+## 安装
 
-从 [Chrome 应用商店](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)或 [Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)安装；压缩包在 [Releases](https://github.com/vincentping/xpie/releases) 下载。功能见[版本记录](CHANGELOG_zh.md)，用法见[使用说明](docs/trial_guide_zh.md)，数据怎样处理见[隐私政策](docs/privacy_policy_zh.md)，已经知道的问题见使用说明的[已知问题](docs/trial_guide_zh.md#已知问题)。
+1. 打开自己浏览器对应的商店页面，添加 XPie：
+   - **Chrome**：[Chrome 应用商店](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
+   - **Edge**：[Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
+2. 打开 [x.com](https://x.com) 并登录；已经打开的页面要刷新。
+3. 点工具栏的 XPie 图标，在边栏中选择一个新建的空文件夹，用来放存下的帖子。再刷新一次 X 页面，帖子下面就会出现“存素材”按钮。
+
+其他用法见[使用说明](docs/trial_guide_zh.md)。打不开商店时，可以[用压缩包安装](docs/trial_guide_zh.md#用压缩包安装)。
 
 ## 从源码构建
 

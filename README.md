@@ -10,9 +10,15 @@ XPie is a Chrome extension for people who create on X (Twitter). When you come a
 
 Project page: <https://vincentping.com/projects/xpie>. XPie is made by an individual developer and is not affiliated with X Corp.
 
-## Status
+## Install
 
-Install XPie from the [Chrome Web Store](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd). Zip files are on the [Releases](https://github.com/vincentping/xpie/releases) page. See the [changelog](CHANGELOG.md) for features, the [user guide](docs/trial_guide.md) for how to use it, the [privacy policy](docs/privacy_policy.md) for how data is handled, and [Known issues](docs/trial_guide.md#known-issues) in the user guide for problems we know about.
+1. Open the store page for your browser and add XPie:
+   - **Chrome**: [Chrome Web Store](https://chromewebstore.google.com/detail/xpie/feelbjmcihnafngaofijmnlmjjcfalje)
+   - **Edge**: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/xpie/pklbfmkpcecmimoipgmkkellkoiogggd)
+2. Open [x.com](https://x.com) and log in. Reload the page if it was already open.
+3. Click the XPie icon in the toolbar, then choose a new, empty folder for your saved posts in the side panel. Reload the X page once more, and “Save post” appears under each post.
+
+See the [user guide](docs/trial_guide.md) for everything else. If you can't open the store, you can [install from a zip file](docs/trial_guide.md#from-a-zip-file).
 
 ## Build from source
 
